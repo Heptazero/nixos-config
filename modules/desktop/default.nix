@@ -1,6 +1,19 @@
 # Module: desktop — 图形环境（niri + 顶栏 + 启动器 + GNOME 备用 + 登录器）
 { config, pkgs, lib, ... }:
+let
+  hmFiles = import ../../shared/hm-files.nix { inherit lib; };
+in
 {
+  # 用户级文件：home-manager 声明，apply.sh 不再参与
+  home-manager.users.heptazero = {
+    xdg.configFile = {
+      "niri/config.kdl".source = ./config/.config/niri/config.kdl;
+      "waybar/config.jsonc".source = ./config/.config/waybar/config.jsonc;
+      "waybar/style.css".source = ./config/.config/waybar/style.css;
+    };
+    home.file = hmFiles.binFrom ./scripts;
+  };
+
   # GNOME 作为备用桌面
   services.desktopManager.gnome.enable = true;
 

@@ -1,12 +1,25 @@
 # Module: terminal — shell、字体、终端工具
 { config, pkgs, lib, ... }:
+let
+  hmFiles = import ../../shared/hm-files.nix { inherit lib; };
+in
 {
+  home-manager.users.heptazero = {
+    xdg.configFile = {
+      "fish/config.fish".source = ./config/.config/fish/config.fish;
+      "fish/functions/fish_prompt.fish".source = ./config/.config/fish/functions/fish_prompt.fish;
+      "bat/config".source = ./config/.config/bat/config;
+      "alacritty/alacritty.toml".source = ./config/.config/alacritty/alacritty.toml;
+    };
+    home.file = hmFiles.binFrom ./scripts;
+  };
+
   users.defaultUserShell = pkgs.fish;
 
   programs.fish.enable = true;
   programs.fish.shellAliases = {
     nconf = "nvim $HOME/nixos-config/hosts/laptop/default.nix";
-    nsw = "sudo nixos-rebuild switch -I nixos-config=$HOME/nixos-config/default.nix --log-format internal-json |& nom";
+    nsw = "sudo nixos-rebuild switch --flake $HOME/nixos-config#laptop --log-format internal-json |& nom";
   };
 
   fonts.packages = with pkgs; [

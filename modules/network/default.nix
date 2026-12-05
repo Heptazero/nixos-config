@@ -1,6 +1,11 @@
 # Module: network — 网络 + 代理
 { config, pkgs, lib, ... }:
+let
+  hmFiles = import ../../shared/hm-files.nix { inherit lib; };
+in
 {
+  home-manager.users.heptazero.home.file = hmFiles.binFrom ./scripts;
+
   networking.networkmanager.enable = true;
   networking.timeServers = [
     "time.windows.com"

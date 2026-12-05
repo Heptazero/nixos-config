@@ -1,6 +1,11 @@
 # Module: input-method — 中文输入法
 { config, pkgs, lib, ... }:
+let
+  hmFiles = import ../../shared/hm-files.nix { inherit lib; };
+in
 {
+  home-manager.users.heptazero.home.file = hmFiles.binFrom ./scripts;
+
   i18n.inputMethod = {
     type = "fcitx5";
     enable = true;

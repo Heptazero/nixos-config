@@ -27,6 +27,8 @@
         {
           home-manager.useGlobalPkgs = true;
           home-manager.useUserPackages = true;
+          # 旧 apply.sh 留下的同名软链先备份成 .hm-backup，再换成 store 链接
+          home-manager.backupFileExtension = "hm-backup";
           home-manager.users.heptazero.home.stateVersion = "24.11";
         }
       ];
