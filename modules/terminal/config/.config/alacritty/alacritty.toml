@@ -1,4 +1,5 @@
 # alacritty 配置（terminal 模块）—— Monokai 配色
+# 透明度：opacity 0.85（越低越透；1.0 = 不透明）
 [window]
 opacity = 0.85
 padding = { x = 14, y = 12 }

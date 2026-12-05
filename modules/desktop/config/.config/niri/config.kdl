@@ -347,6 +347,11 @@ window-rule {
     clip-to-geometry true
 }
 
+// 边框/焦点环只画描边，不画背后的填充块——半透明窗口就不会被整片染色
+window-rule {
+    draw-border-with-background false
+}
+
 // ===== 统一弹窗：点顶栏图标弹出的浮窗 =====
 // 所有 app-id 以 pop- 开头的窗口：浮动、固定大小、居中
 window-rule {
@@ -384,6 +389,7 @@ binds {
     Mod+D hotkey-overlay-title="Run an Application: fuzzel" { spawn "fuzzel"; }
     // 打开终端手册（浮窗，再按一次关掉）
     Mod+Shift+M hotkey-overlay-title="Open the Terminal Cheatsheet" { spawn-sh "manual"; }
+    Mod+Shift+G hotkey-overlay-title="Jump to the config file" { spawn-sh "where"; }
     Super+Alt+L hotkey-overlay-title="Lock the Screen: swaylock" { spawn "swaylock"; }
 
     // Use spawn-sh to run a shell command. Do this if you need pipes, multiple commands, etc.

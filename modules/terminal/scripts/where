@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# where [关键词] —— 从任何地方跳到相关的配置文件
+# 不给关键词时弹 fuzzel 输入框；在 ~/nixos-config 里按内容搜，选中后用 nvim 打开
+# 搜的是文件内容，所以用配置里出现的词最准（opacity / focus-ring / waybar / 截图 ...）
+set -u
+
+ROOT="${NIXOS_CONFIG:-$HOME/nixos-config}"
+SELF="$(basename "$0")"
+q="${1:-}"
+
+if [ -z "$q" ]; then
+  q=$(fuzzel --dmenu --prompt="找配置: " --lines=0 2>/dev/null) || exit 0
+  [ -z "$q" ] && exit 0
+fi
+
+mapfile -t files < <(grep -rIl --exclude-dir=.git --exclude="$SELF" -- "$q" "$ROOT" 2>/dev/null | head -40)
+
+if [ ${#files[@]} -eq 0 ]; then
+  notify-send "没找到「$q」" "换个关键词：opacity / focus-ring / waybar / 截图 / 代理" 2>/dev/null
+  echo "没找到包含「$q」的文件" >&2
+  exit 1
+fi
+
+if [ ${#files[@]} -eq 1 ]; then
+  target="${files[0]}"
+else
+  rel=$(printf '%s\n' "${files[@]}" | sed "s#^$ROOT/##" | fuzzel --dmenu --prompt="打开哪个: " --lines=12 2>/dev/null) || exit 0
+  [ -z "$rel" ] && exit 0
+  target="$ROOT/$rel"
+fi
+
+exec alacritty --class pop-where -e nvim "$target"
