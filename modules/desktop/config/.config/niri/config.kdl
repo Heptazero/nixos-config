@@ -382,7 +382,7 @@ binds {
     Mod+T hotkey-overlay-title="Open a Terminal: alacritty" { spawn "alacritty"; }
     Mod+D hotkey-overlay-title="Run an Application: fuzzel" { spawn "fuzzel"; }
     // 打开终端手册（浮窗，再按一次关掉）
-    Mod+Shift+M hotkey-overlay-title="Open the Terminal Cheatsheet" { spawn "/home/heptazero/.local/bin/manual"; }
+    Mod+Shift+M hotkey-overlay-title="Open the Terminal Cheatsheet" { spawn-sh "$HOME/.local/bin/manual"; }
     Super+Alt+L hotkey-overlay-title="Lock the Screen: swaylock" { spawn "swaylock"; }
 
     // Use spawn-sh to run a shell command. Do this if you need pipes, multiple commands, etc.
@@ -619,9 +619,9 @@ binds {
     // Mod+Shift+Space { switch-layout "prev"; }
 
     // 截图：实现由「截图」会话维护（~/.local/bin/actions/screenshot），这里只绑键
-    Print { spawn-sh "/home/heptazero/.local/bin/act screenshot region"; }
-    Ctrl+Print { spawn-sh "/home/heptazero/.local/bin/act screenshot screen"; }
-    Alt+Print { spawn-sh "/home/heptazero/.local/bin/act screenshot window"; }
+    Print { spawn-sh "$HOME/.local/bin/act screenshot region"; }
+    Ctrl+Print { spawn-sh "$HOME/.local/bin/act screenshot screen"; }
+    Alt+Print { spawn-sh "$HOME/.local/bin/act screenshot window"; }
 
     // Applications such as remote-desktop clients and software KVM switches may
     // request that niri stops processing the keyboard shortcuts defined here

@@ -21,5 +21,6 @@
     ../../modules/translate
     ../../modules/screenshot
     ../../modules/transfer
+    ../../modules/boards
   ];
 }

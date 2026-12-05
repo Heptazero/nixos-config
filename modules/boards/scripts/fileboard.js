@@ -33,55 +33,63 @@ const HINTS = {
   '/nix': 'Nix 的仓库区',
   '/nix/store': '所有软件的只读仓库。看起来乱，但不能手删，删了系统会坏',
   '/home': '所有用户的家目录',
-  '/home/heptazero': '你的家目录。个人文件、软件配置都在这里',
-  '/home/heptazero/.config': '软件配置的家：niri、waybar、fish、输入法都在里面',
-  '/home/heptazero/.config/niri': '★ niri 窗口管理器的配置目录',
-  '/home/heptazero/.config/niri/config.kdl': '★ niri 主配置：快捷键、窗口布局、动画都在这',
-  '/home/heptazero/.config/waybar': '顶栏的布局和配色',
-  '/home/heptazero/.config/fish': 'fish shell 的配置',
-  '/home/heptazero/.config/fcitx5': '输入法（fcitx5）的配置',
-  '/home/heptazero/.local': '用户级程序和数据（不进系统的那些）',
-  '/home/heptazero/.local/bin': '自己放的小脚本：看板、截图等',
-  '/home/heptazero/.dsh': 'AI 助手的数据目录，会话记录在 sessions/ 里',
-  '/home/heptazero/.dsh/sessions': '每个会话的完整日志（看板就是读这里）',
-  '/home/heptazero/.cache': '缓存，删了不影响使用，只会重新生成',
-  '/home/heptazero/Desktop': '桌面（已清空，临时文件别长期放这）',
-  '/home/heptazero/notes': '★ 你的 Obsidian 库：笔记、项目、资料全在里头',
-  '/home/heptazero/notes/99_assets': '库里的附件区（图片、PDF 等二进制都放这）',
-  '/home/heptazero/notes/99_assets/attachments': '★ 截图自动存这里，文件名是内容哈希，笔记里用 ![[<id>.png]] 引用',
-  '/home/heptazero/archive': '完结不常用的整块东西（含旧报告）',
-  '/home/heptazero/nixos-config/modules/terminal/docs/终端手册.md': '★ 终端手册正文（Win+Shift+M 打开的就是它）',
-  '/home/heptazero/Pictures': '图片（旧的 GNOME/niri 截图在 Screenshots/；新截图直接进库的附件区）',
-  '/home/heptazero/mihomo-geo': '代理用的地理位置数据库（mihomo 分流用，13MB 数据）',
-  '/home/heptazero/proxy.yaml': '代理配置（系统真正用的是 /etc/nixos/proxy.yaml，这份是副本）',
-  '/home/heptazero/proxy.yaml.new': '代理配置新版本（setup-proxy.sh 用）',
+  '~': '你的家目录。个人文件、软件配置都在这里',
+  '~/.config': '软件配置的家：niri、waybar、fish、输入法都在里面',
+  '~/.config/niri': '★ niri 窗口管理器的配置目录',
+  '~/.config/niri/config.kdl': '★ niri 主配置：快捷键、窗口布局、动画都在这',
+  '~/.config/waybar': '顶栏的布局和配色',
+  '~/.config/fish': 'fish shell 的配置',
+  '~/.config/fcitx5': '输入法（fcitx5）的配置',
+  '~/.local': '用户级程序和数据（不进系统的那些）',
+  '~/.local/bin': '自己放的小脚本：看板、截图等',
+  '~/.dsh': 'AI 助手的数据目录，会话记录在 sessions/ 里',
+  '~/.dsh/sessions': '每个会话的完整日志（看板就是读这里）',
+  '~/.cache': '缓存，删了不影响使用，只会重新生成',
+  '~/Desktop': '桌面（已清空，临时文件别长期放这）',
+  '~/notes': '★ 你的 Obsidian 库：笔记、项目、资料全在里头',
+  '~/notes/99_assets': '库里的附件区（图片、PDF 等二进制都放这）',
+  '~/notes/99_assets/attachments': '★ 截图自动存这里，文件名是内容哈希，笔记里用 ![[<id>.png]] 引用',
+  '~/archive': '完结不常用的整块东西（含旧报告）',
+  '~/nixos-config/modules/terminal/docs/终端手册.md': '★ 终端手册正文（Win+Shift+M 打开的就是它）',
+  '~/Pictures': '图片（旧的 GNOME/niri 截图在 Screenshots/；新截图直接进库的附件区）',
+  '~/mihomo-geo': '代理用的地理位置数据库（mihomo 分流用，13MB 数据）',
+  '~/proxy.yaml': '代理配置（系统真正用的是 /etc/nixos/proxy.yaml，这份是副本）',
+  '~/proxy.yaml.new': '代理配置新版本（setup-proxy.sh 用）',
   '/boot': '启动分区，放内核和引导器',
   '/run': '运行时状态，重启就没了',
   '/var': '经常变的数据：日志、数据库、缓存',
   '/tmp': '临时文件，重启会清空',
   '/usr': '传统 Linux 的程序目录（NixOS 上基本是空的）',
-  '/home/heptazero/nixos-config': '★ 你的 NixOS 配置仓库（git 管理，系统权威配置都在这）',
-  '/home/heptazero/nixos-config/default.nix': '组合层：只做 import，不放业务逻辑',
-  '/home/heptazero/nixos-config/apply.sh': '把模块里的 config/ 和 scripts/ 软链到 $HOME',
-  '/home/heptazero/nixos-config/AGENTS.md': '给所有 AI 会话的架构规则（自动加载）',
-  '/home/heptazero/nixos-config/hosts': '设备目录：每台设备一个子目录',
-  '/home/heptazero/nixos-config/hosts/laptop': '笔记本这台设备的配置 + 硬件',
-  '/home/heptazero/nixos-config/modules': '能力模块：一个功能一个目录',
-  '/home/heptazero/nixos-config/modules/core': '系统底座：boot / nix / 用户 / locale / swap',
-  '/home/heptazero/nixos-config/modules/network': '网络 + 代理（NetworkManager / mihomo）',
-  '/home/heptazero/nixos-config/modules/audio': '声音（pipewire / 音量 / 媒体键）',
-  '/home/heptazero/nixos-config/modules/input-method': '中文输入法（fcitx5 + rime）',
-  '/home/heptazero/nixos-config/modules/storage': '文件共享（samba）',
-  '/home/heptazero/nixos-config/modules/security': 'SSH 远程访问',
-  '/home/heptazero/nixos-config/modules/desktop': '图形环境：niri + 顶栏 + 启动器 + GNOME 备用',
-  '/home/heptazero/nixos-config/modules/terminal': '终端 / shell / 字体 / 终端工具',
-  '/home/heptazero/nixos-config/modules/browser': 'Zen 浏览器',
-  '/home/heptazero/nixos-config/modules/translate': '浏览器 + 划词/命令行翻译',
-  '/home/heptazero/nixos-config/modules/screenshot': '截图（grim/slurp + Print 键）',
-  '/home/heptazero/nixos-config/modules/transfer': '局域网传输（LocalSend）',
-  '/home/heptazero/nixos-config/modules/boards': '自建看板服务（8098 文件 / 8099 会话）',
-  '/home/heptazero/nixos-config/shared': '跨模块复用的公共代码（只在真复用时放）',
+  '~/nixos-config': '★ 你的 NixOS 配置仓库（git 管理，系统权威配置都在这）',
+  '~/nixos-config/default.nix': '组合层：只做 import，不放业务逻辑',
+  '~/nixos-config/apply.sh': '把模块里的 config/ 和 scripts/ 软链到 $HOME',
+  '~/nixos-config/AGENTS.md': '给所有 AI 会话的架构规则（自动加载）',
+  '~/nixos-config/hosts': '设备目录：每台设备一个子目录',
+  '~/nixos-config/hosts/laptop': '笔记本这台设备的配置 + 硬件',
+  '~/nixos-config/modules': '能力模块：一个功能一个目录',
+  '~/nixos-config/modules/core': '系统底座：boot / nix / 用户 / locale / swap',
+  '~/nixos-config/modules/network': '网络 + 代理（NetworkManager / mihomo）',
+  '~/nixos-config/modules/audio': '声音（pipewire / 音量 / 媒体键）',
+  '~/nixos-config/modules/input-method': '中文输入法（fcitx5 + rime）',
+  '~/nixos-config/modules/storage': '文件共享（samba）',
+  '~/nixos-config/modules/security': 'SSH 远程访问',
+  '~/nixos-config/modules/desktop': '图形环境：niri + 顶栏 + 启动器 + GNOME 备用',
+  '~/nixos-config/modules/terminal': '终端 / shell / 字体 / 终端工具',
+  '~/nixos-config/modules/browser': 'Zen 浏览器',
+  '~/nixos-config/modules/translate': '浏览器 + 划词/命令行翻译',
+  '~/nixos-config/modules/screenshot': '截图（grim/slurp + Print 键）',
+  '~/nixos-config/modules/transfer': '局域网传输（LocalSend）',
+  '~/nixos-config/modules/boards': '自建看板服务（8098 文件 / 8099 会话）',
+  '~/nixos-config/shared': '跨模块复用的公共代码（只在真复用时放）',
 };
+
+// 提示表的键用 ~ 写，不写死家目录；查询时按当前 $HOME 展开。
+function hintFor(p) {
+  if (HINTS[p]) return HINTS[p];
+  if (p === HOME) return HINTS['~'] || '';
+  if (p.startsWith(HOME + '/')) return HINTS['~' + p.slice(HOME.length)] || '';
+  return '';
+}
 
 const TYPE_HINT = {
   nix: 'Nix 配置 / 表达式文件', kdl: 'KDL 配置文件（niri、waybar 用）', json: 'JSON 配置 / 数据',
@@ -178,7 +186,7 @@ function listDir(p) {
       cfg: !isDir && isCfg(e.name),
       note: m.note || '',
       tags: m.tags || [],
-      hint: HINTS[full] || DOT_HINT[e.name] || defaultHint(e.name, isDir, e.isSymbolicLink()),
+      hint: hintFor(full) || DOT_HINT[e.name] || defaultHint(e.name, isDir, e.isSymbolicLink()),
       mtime: Number(st.mtimeMs),
       mode: '0' + mode.toString(8),
       perms: perms(mode),
@@ -210,7 +218,7 @@ function fileDetails(p) {
     mode: '0' + mode.toString(8), perms: perms(mode),
     uid: Number(st.uid), gid: Number(st.gid), nlink: Number(st.nlink),
     mtime: Number(st.mtimeMs), atime: Number(st.atimeMs), ctime: Number(st.ctimeMs),
-    system: isProtected(p), hint: HINTS[p] || '',
+    system: isProtected(p), hint: hintFor(p),
   };
   if (base.isLink) { try { base.target = fs.readlinkSync(p); } catch {} }
   if (base.isDir) {
@@ -368,7 +376,7 @@ input[type=text]{width:100%;box-sizing:border-box;background:#fff;border:1px sol
 </div>
 <div id="tip"></div>
 <script>
-let cur='/home/heptazero', sel=null, itemsC=[], itemsL=[], itemsR=[], sortKey='size', asc=false;
+let cur='${HOME}', sel=null, itemsC=[], itemsL=[], itemsR=[], sortKey='size', asc=false;
 let showHidden = localStorage.getItem('fb_hid') === '1';
 const vis = (a) => showHidden ? a : a.filter(x => !x.name.startsWith('.'));
 const $=id=>document.getElementById(id);
@@ -504,7 +512,7 @@ $('listR').addEventListener('click',e=>{const r=e.target.closest('.row');if(!r)r
   const it=itemsR.find(x=>x.path===r.dataset.p); if(it) navTo(it.path,it.isDir);});
 $('up').onclick=()=>{const p=parentOf(cur); if(p){ cur=p; sel=null; render().then(clearRight); }};
 $('root').onclick=()=>{ cur='/'; sel=null; render().then(clearRight); };
-$('home').onclick=()=>{ cur='/home/heptazero'; sel=null; render().then(clearRight); };
+$('home').onclick=()=>{ cur='${HOME}'; sel=null; render().then(clearRight); };
 $('refresh').onclick=()=>{ render().then(()=>{ if(sel) pick(sel); }); };
 $('sort').onchange=e=>{ sortKey=e.target.value; render().then(()=>{ if(sel) pick(sel); }); };
 $('hid').checked=showHidden;

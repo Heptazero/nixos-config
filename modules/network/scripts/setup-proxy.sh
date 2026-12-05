@@ -5,8 +5,8 @@ set -uo pipefail
 
 [ "$(id -u)" -eq 0 ] || { echo "请用 sudo 运行：sudo bash ~/setup-proxy.sh"; exit 1; }
 
-SRC=/home/heptazero/proxy.yaml.new
-GEO=/home/heptazero/mihomo-geo
+SRC=$HOME/proxy.yaml.new
+GEO=$HOME/mihomo-geo
 DATA=/var/lib/private/mihomo
 CFG=/etc/nixos/proxy.yaml
 STAMP=$(date +%Y%m%d-%H%M%S)

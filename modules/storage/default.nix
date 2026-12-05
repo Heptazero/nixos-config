@@ -11,7 +11,7 @@
         "guest ok" = "no";
       };
       nixos_config = {
-        "path" = "/home/heptazero/shared";
+        "path" = "${config.users.users.heptazero.home}/shared";
         "browseable" = "yes";
         "read only" = "no";
         "guest ok" = "no";
