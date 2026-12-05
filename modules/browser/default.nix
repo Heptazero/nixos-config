@@ -1,11 +1,8 @@
 # Module: browser — Zen 浏览器
-{ config, pkgs, lib, ... }:
-let
-  # TODO: 等上 flake 后改成 input；现在先用 getFlake 锁提交
-  zen = builtins.getFlake "github:0xc000022070/zen-browser-flake/cbd51410b65db69661211cdd336d7021818b7279";
-in
+# Zen 不在 nixpkgs 里，它的版本由 flake.nix 的 zen-browser input 锁定
+{ pkgs, zenBrowser, ... }:
 {
   environment.systemPackages = [
-    zen.packages.${pkgs.stdenv.hostPlatform.system}.default
+    zenBrowser.packages.${pkgs.stdenv.hostPlatform.system}.default
   ];
 }
