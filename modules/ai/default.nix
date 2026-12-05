@@ -2,7 +2,7 @@
 { pkgs, ... }:
 {
   environment.systemPackages = with pkgs; [
-    chatgpt   # OpenAI 桌面 App（ChatGPT + Codex 合一）
-    # codex   # 终端 CLI 编码代理（要的话取消注释）
+    codex   # OpenAI Codex：终端 CLI 编码代理（Linux 可用）
+    # chatgpt  # 注意：stable 25.11 里这个包只支持 macOS（meta.platforms = darwin），Linux 上装不了
   ];
 }
