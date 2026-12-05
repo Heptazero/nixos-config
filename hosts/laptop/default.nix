@@ -5,9 +5,21 @@
 
   imports = [
     ./hardware-configuration.nix
+
+    # 底座
     ../../modules/core
+
+    # 能力
+    ../../modules/network
+    ../../modules/audio
+    ../../modules/input-method
+    ../../modules/storage
+    ../../modules/security
     ../../modules/desktop
-    # 迁移期：其余能力还留在 legacy，逐个拆走后逐步移除
-    ../../legacy/configuration.nix
+    ../../modules/terminal
+    ../../modules/browser
+    ../../modules/translate
+    ../../modules/screenshot
+    ../../modules/transfer
   ];
 }

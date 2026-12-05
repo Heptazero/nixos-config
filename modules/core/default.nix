@@ -46,4 +46,26 @@
   };
 
   system.stateVersion = "24.11";
+
+  # 底座工具：无独立开关的默认工具箱
+  environment.systemPackages = with pkgs; [
+    neovim
+    nom
+    ntfs3g
+    git
+    curl
+    wget
+    htop
+    btop
+    fastfetch
+    unzip
+    pciutils
+    usbutils
+    brightnessctl
+  ];
+
+  environment.shellAliases = {
+    nconf = "sudo nvim /etc/nixos/configuration.nix";
+    nsw = "sudo nixos-rebuild switch --log-format internal-json |& nom";
+  };
 }
