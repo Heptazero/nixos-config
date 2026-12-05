@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # manual [关键词]  —— 打开终端手册；给关键词则只显示对应章节
 # 例：manual 蓝牙 / manual 内存 / manual
-FILE="${MANUAL_FILE:-$HOME/Desktop/终端手册.md}"
+FILE="${MANUAL_FILE:-$HOME/nixos-config/modules/terminal/docs/终端手册.md}"
 topic="${1:-}"
 
 if [ -z "$topic" ]; then
