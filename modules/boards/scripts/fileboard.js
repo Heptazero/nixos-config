@@ -48,7 +48,7 @@ const HINTS = {
   '~/Desktop': '桌面（已清空，临时文件别长期放这）',
   '~/notes': '★ 你的 Obsidian 库：笔记、项目、资料全在里头',
   '~/notes/99_assets': '库里的附件区（图片、PDF 等二进制都放这）',
-  '~/notes/99_assets/attachments': '★ 截图自动存这里，文件名是内容哈希，笔记里用 ![[<id>.png]] 引用',
+  '~/notes/99_assets/attachments': '★ 截图自动存这里，文件名是时间戳（如 20261205-213012.png），笔记里用 ![[文件名]] 引用',
   '~/archive': '完结不常用的整块东西（含旧报告）',
   '~/nixos-config/modules/terminal/docs/终端手册.md': '★ 终端手册正文（Win+Shift+M 打开的就是它）',
   '~/Pictures': '图片（旧的 GNOME/niri 截图在 Screenshots/；新截图直接进库的附件区）',
