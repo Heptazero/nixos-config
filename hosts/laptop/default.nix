@@ -1,8 +1,12 @@
 # Host: laptop
 { ... }:
 {
+  networking.hostName = "nixos-study";
+
   imports = [
     ./hardware-configuration.nix
-    # P2 开始逐个添加：../../modules/core, desktop, ...
+    ../../modules/core
+    # 迁移期：其余能力还留在 legacy，逐个拆走后逐步移除
+    ../../legacy/configuration.nix
   ];
 }
