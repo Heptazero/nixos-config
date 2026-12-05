@@ -13,7 +13,7 @@
     ../../modules/network
     ../../modules/audio
     ../../modules/input-method
-    ../../modules/storage
+    # ../../modules/storage   # samba 共享：指向不存在的 ~/shared，且对局域网开放端口，暂不启用
     ../../modules/security
     ../../modules/desktop
     ../../modules/terminal
