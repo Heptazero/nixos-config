@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
 # where [关键词] —— 跳到相关的配置文件
-#   where        → 用当前聚焦窗口的 app_id 预填，直接定位它的配置
-#   where 关键词 → 用关键词预填
+#   where        → 用当前聚焦窗口的 app_id 当线索：先在仓库内容里找相关文件，找不到再列全部
+#   where 关键词 → 用关键词
 # 模糊搜索用 fzf；没有终端（快捷键唤起）时自动开一个弹窗终端
 set -u
 
 ROOT="${NIXOS_CONFIG:-$HOME/nixos-config}"
+export ROOT
 
-# 没有 TTY（比如从 niri 快捷键 spawn）→ 在弹窗终端里重跑自己
+# 没有 TTY（从 niri 快捷键 spawn）→ 在弹窗终端里重跑自己
 if [ ! -t 0 ] || [ ! -t 1 ]; then
   exec alacritty --class pop-where -e where "$@"
 fi
@@ -16,16 +17,27 @@ fi
 app_id=$(niri msg --json focused-window 2>/dev/null | sed -n 's/.*"app_id":"\([^"]*\)".*/\1/p')
 query="${1:-$app_id}"
 
-preview='if command -v bat >/dev/null 2>&1; then bat --color=always --style=numbers --line-range=:100 -- "$ROOT/{}"; else sed -n "1,100p" "$ROOT/{}"; fi'
-
-sel=$(find "$ROOT" \( -path "$ROOT/.git" -o -name node_modules \) -prune -o \
+all=$(find "$ROOT" \( -path "$ROOT/.git" -o -name node_modules \) -prune -o \
         -type f \( -name '*.nix' -o -name '*.kdl' -o -name '*.toml' -o -name '*.jsonc' \
                    -o -name '*.css' -o -name '*.sh' -o -name '*.fish' -o -name '*.md' \
                    -o -name 'config' \) -print 2>/dev/null \
-      | sed "s#^$ROOT/##" \
-      | fzf --prompt="配置${app_id:+ [$app_id]}: " \
-            ${query:+--query="$query"} \
-            --preview "$preview" --preview-window=right:55% --height=100%)
+      | sed "s#^$ROOT/##")
+
+files="$all"
+qarg=()
+if [ -n "$query" ]; then
+  # 先按内容找相关文件（app_id 往往不在文件名里，而在文件内容里）
+  hits=$(grep -rIl --exclude-dir=.git -i -- "$query" "$ROOT" 2>/dev/null | sed "s#^$ROOT/##")
+  if [ -n "$hits" ]; then
+    files="$hits"
+    qarg=(--query "$query")
+  fi
+fi
+
+sel=$(printf '%s\n' "$files" \
+      | fzf --prompt="配置${query:+ [$query]}: " "${qarg[@]}" \
+            --preview 'if command -v bat >/dev/null 2>&1; then bat --color=always --style=numbers --line-range=:100 -- "$ROOT/{}"; else sed -n "1,100p" "$ROOT/{}"; fi' \
+            --preview-window=right:55% --height=100%)
 
 [ -z "$sel" ] && exit 0
 exec nvim "$ROOT/$sel"

@@ -11,6 +11,8 @@ in
       "bat/config".source = ./config/.config/bat/config;
       "alacritty/alacritty.toml".source = ./config/.config/alacritty/alacritty.toml;
     };
+    # 手册是数据，不是可执行文件：放 ~/.local/share/terminal/
+    xdg.dataFile."terminal/终端手册.md".source = ./docs/terminal-manual.md;
     home.file = hmFiles.binFrom ./scripts;
   };
 
@@ -19,7 +21,7 @@ in
   programs.fish.enable = true;
   programs.fish.shellAliases = {
     nconf = "nvim $HOME/nixos-config/hosts/laptop/default.nix";
-    nsw = "sudo nixos-rebuild switch --flake $HOME/nixos-config#laptop --log-format internal-json |& nom";
+    nsw = "sudo nixos-rebuild switch --flake $HOME/nixos-config#laptop --log-format internal-json 2>&1 | nom";
   };
 
   fonts.packages = with pkgs; [

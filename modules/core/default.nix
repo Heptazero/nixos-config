@@ -69,6 +69,6 @@
 
   environment.shellAliases = {
     nconf = "nvim $HOME/nixos-config/hosts/laptop/default.nix";
-    nsw = "sudo nixos-rebuild switch -I nixos-config=$HOME/nixos-config/default.nix --log-format internal-json |& nom";
+    nsw = "sudo nixos-rebuild switch --flake $HOME/nixos-config#laptop --log-format internal-json 2>&1 | nom";
   };
 }
