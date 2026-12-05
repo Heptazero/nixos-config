@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=文件看板
+Comment=文件浏览器（127.0.0.1:8098）
+Exec=xdg-open http://127.0.0.1:8098
+Icon=folder
+Terminal=false
+Categories=Utility;

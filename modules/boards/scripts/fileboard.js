@@ -47,6 +47,9 @@ const HINTS = {
   '/home/heptazero/.dsh/sessions': '每个会话的完整日志（看板就是读这里）',
   '/home/heptazero/.cache': '缓存，删了不影响使用，只会重新生成',
   '/home/heptazero/Desktop': '桌面',
+  '/home/heptazero/mihomo-geo': '代理用的地理位置数据库（mihomo 分流用，13MB 数据）',
+  '/home/heptazero/proxy.yaml': '代理配置（系统真正用的是 /etc/nixos/proxy.yaml，这份是副本）',
+  '/home/heptazero/proxy.yaml.new': '代理配置新版本（setup-proxy.sh 用）',
   '/home/heptazero/Desktop/configuration.nix.new': '我准备好的候选配置，跑 ~/d 会把它装进 /etc/nixos',
   '/home/heptazero/d': '一键脚本：备份 → 写入新配置 → 重建系统',
   '/home/heptazero/d2': '另一个会话写的一键脚本：装 Edge + 翻译',
@@ -55,6 +58,27 @@ const HINTS = {
   '/var': '经常变的数据：日志、数据库、缓存',
   '/tmp': '临时文件，重启会清空',
   '/usr': '传统 Linux 的程序目录（NixOS 上基本是空的）',
+  '/home/heptazero/nixos-config': '★ 你的 NixOS 配置仓库（git 管理，系统权威配置都在这）',
+  '/home/heptazero/nixos-config/default.nix': '组合层：只做 import，不放业务逻辑',
+  '/home/heptazero/nixos-config/apply.sh': '把模块里的 config/ 和 scripts/ 软链到 $HOME',
+  '/home/heptazero/nixos-config/AGENTS.md': '给所有 AI 会话的架构规则（自动加载）',
+  '/home/heptazero/nixos-config/hosts': '设备目录：每台设备一个子目录',
+  '/home/heptazero/nixos-config/hosts/laptop': '笔记本这台设备的配置 + 硬件',
+  '/home/heptazero/nixos-config/modules': '能力模块：一个功能一个目录',
+  '/home/heptazero/nixos-config/modules/core': '系统底座：boot / nix / 用户 / locale / swap',
+  '/home/heptazero/nixos-config/modules/network': '网络 + 代理（NetworkManager / mihomo）',
+  '/home/heptazero/nixos-config/modules/audio': '声音（pipewire / 音量 / 媒体键）',
+  '/home/heptazero/nixos-config/modules/input-method': '中文输入法（fcitx5 + rime）',
+  '/home/heptazero/nixos-config/modules/storage': '文件共享（samba）',
+  '/home/heptazero/nixos-config/modules/security': 'SSH 远程访问',
+  '/home/heptazero/nixos-config/modules/desktop': '图形环境：niri + 顶栏 + 启动器 + GNOME 备用',
+  '/home/heptazero/nixos-config/modules/terminal': '终端 / shell / 字体 / 终端工具',
+  '/home/heptazero/nixos-config/modules/browser': 'Zen 浏览器',
+  '/home/heptazero/nixos-config/modules/translate': '浏览器 + 划词/命令行翻译',
+  '/home/heptazero/nixos-config/modules/screenshot': '截图（grim/slurp + Print 键）',
+  '/home/heptazero/nixos-config/modules/transfer': '局域网传输（LocalSend）',
+  '/home/heptazero/nixos-config/modules/boards': '自建看板服务（8098 文件 / 8099 会话）',
+  '/home/heptazero/nixos-config/shared': '跨模块复用的公共代码（只在真复用时放）',
 };
 
 const TYPE_HINT = {
@@ -442,7 +466,7 @@ function showEditor(it,pv){
   if(it.hint) L.push('<div style="margin:6px 0;padding:6px 8px;background:#fffef2;border-left:3px solid #d8b54a;border-radius:4px">'+esc(it.hint)+'</div>');
   L.push('<div class="lbl">备注（悬浮显示）</div><textarea id="n">'+esc(it.note)+'</textarea>');
   L.push('<div class="lbl">标签（逗号分隔）</div><input id="t" type="text" value="'+esc(it.tags.join(', '))+'">');
-  L.push('<div style="margin-top:6px"><button id="save">保存</button> <button id="open">打开</button> <span id="msg" style="color:#2e7d32"></span></div>');
+  L.push('<div style="margin-top:6px"><button id="save">保存</button> <button id="open">打开</button> <button id="cppath">复制路径</button> <span id="msg" style="color:#2e7d32"></span></div>');
   d.innerHTML=L.join('');
   $('save').onclick=async()=>{
     const note=$('n').value, tags=$('t').value.split(',').map(s=>s.trim()).filter(Boolean);
@@ -450,6 +474,7 @@ function showEditor(it,pv){
     it.note=note; it.tags=tags; $('msg').textContent='已保存';
   };
   $('open').onclick=()=>fetch('/api/open',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({path:it.path})});
+  $('cppath').onclick=()=>{ (navigator.clipboard||{}).writeText ? navigator.clipboard.writeText(it.path).then(()=>{$('msg').textContent='路径已复制'}) : ($('msg').textContent=it.path); };
 }
 function attachHover(listEl,getItems){
   listEl.addEventListener('mouseover',e=>{
@@ -460,6 +485,7 @@ function attachHover(listEl,getItems){
     if(it.hint) h+='<div style="color:#7a5a00">'+esc(it.hint)+'</div>';
     if(it.note) h+='<div style="margin-top:4px"><b>备注：</b>'+esc(it.note)+'</div>';
     if(it.tags&&it.tags.length) h+='<div style="margin-top:4px">'+it.tags.map(t=>'<span class="tag">'+esc(t)+'</span>').join(' ')+'</div>';
+    h+='<div class="meta" style="word-break:break-all">'+esc(it.path)+'</div>';
     h+='<div class="meta">'+fmt(it.size)+' · '+ts(it.mtime)+' · '+esc(it.id)+'</div>';
     tip.innerHTML=h; tip.style.display='block';
     const x=Math.min(e.clientX+14,innerWidth-390), y=Math.min(e.clientY+16,innerHeight-170);

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=会话看板
+Comment=会话活动看板（127.0.0.1:8099）
+Exec=xdg-open http://127.0.0.1:8099
+Icon=utilities-terminal
+Terminal=false
+Categories=Utility;
