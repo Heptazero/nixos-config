@@ -1,28 +1,23 @@
 #!/usr/bin/env bash
-# manual [关键词]  —— 打开终端手册；给关键词则只显示对应章节
+# manual [关键词] —— 打开一个真终端：顶部打印指导，下面可直接继续敲命令
 # 例：manual 蓝牙 / manual 内存 / manual
-# 手册和脚本同属 terminal 模块：按自身位置定位，不写死家目录
+set -u
 SELF="$(readlink -f "${BASH_SOURCE[0]}")"
 FILE="${MANUAL_FILE:-$(dirname "$SELF")/../docs/终端手册.md}"
 topic="${1:-}"
 
-if [ -z "$topic" ]; then
-  exec pop pop-manual alacritty --class pop-manual -e mdpage "$FILE"
+if [ -n "$topic" ]; then
+  tmp="$(mktemp "${TMPDIR:-/tmp}/manual-XXXXXX.md")"
+  awk -v pat="$topic" '
+    BEGIN { p = tolower(pat) }
+    /^## / { if (found) exit; if (index(tolower($0), p)) found = 1 }
+    found { print }
+  ' "$FILE" > "$tmp"
+  if [ ! -s "$tmp" ]; then
+    { printf '手册里没有「%s」这一节。\n\n可用的章节：\n' "$topic"; grep '^## ' "$FILE"; } > "$tmp"
+  fi
+  FILE="$tmp"
 fi
 
-tmp="$(mktemp "${TMPDIR:-/tmp}/manual-XXXXXX.md")"
-
-awk -v pat="$topic" '
-  BEGIN { p = tolower(pat) }
-  /^## / { if (found) exit; if (index(tolower($0), p)) found = 1 }
-  found { print }
-' "$FILE" > "$tmp"
-
-if [ ! -s "$tmp" ]; then
-  {
-    printf '手册里没有「%s」这一节。\n\n可用的章节：\n' "$topic"
-    grep '^## ' "$FILE"
-  } > "$tmp"
-fi
-
-exec pop pop-manual alacritty --class pop-manual -e mdpage "$tmp"
+# mdview 把 markdown 渲染成彩色文本，然后落回交互式 fish 继续敲命令
+exec pop pop-manual alacritty --class pop-manual -e bash -c 'mdview "$1"; exec fish' _ "$FILE"

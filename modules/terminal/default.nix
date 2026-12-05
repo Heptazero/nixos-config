@@ -5,8 +5,8 @@
 
   programs.fish.enable = true;
   programs.fish.shellAliases = {
-    nconf = "sudo nvim /etc/nixos/configuration.nix";
-    nsw = "sudo nixos-rebuild switch --log-format internal-json |& nom";
+    nconf = "nvim $HOME/nixos-config/hosts/laptop/default.nix";
+    nsw = "sudo nixos-rebuild switch -I nixos-config=$HOME/nixos-config/default.nix --log-format internal-json |& nom";
   };
 
   fonts.packages = with pkgs; [
