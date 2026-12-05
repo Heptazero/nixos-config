@@ -7,41 +7,9 @@ in
 {
   imports = [ ./nixos-translate.nix ];
 
-  # ========== 窗口管理器 / 桌面 ==========
-  services.desktopManager.gnome.enable = true;
-
-  # 精简 GNOME：保留桌面本体，去掉用不上的应用
-  environment.gnome.excludePackages = with pkgs; [
-    gnome-calendar      # 日历
-    snapshot            # 相机
-    gnome-characters    # 字符表
-    gnome-clocks        # 时钟 / 闹钟
-    gnome-contacts      # 通讯录
-    simple-scan         # 扫描仪
-    geary               # 邮件客户端
-    gnome-maps          # 地图
-    gnome-music         # 音乐
-    decibels            # 音频播放
-    showtime            # 视频播放
-    gnome-weather       # 天气
-    gnome-connections   # 远程桌面
-    gnome-console       # GNOME 自带终端
-    yelp                # 帮助
-    epiphany            # GNOME 浏览器
-    gnome-tour          # 新手导览
-    gnome-color-manager # 色彩配置
-  ];
-  services.gnome.rygel.enable = false; # DLNA 媒体共享
-
-  # niri：注册成登录会话 + 自动配置 portal / keyring / dbus
-  programs.niri.enable = true;
-
+  # ========== 本地传输 ==========
   # LocalSend：局域网给手机 / Windows 传文件、发文字
   programs.localsend.enable = true;
-
-  # 显示管理器
-  services.displayManager.gdm.enable = true;
-  services.displayManager.defaultSession = "niri";
 
   # ========== 网络 ==========
   networking.networkmanager.enable = true;
@@ -132,25 +100,18 @@ in
     pciutils
     usbutils
 
-    # ---- niri 桌面 ----
-    waybar        # 顶栏
-    alacritty     # 终端
-    fuzzel        # 启动器
-    mako          # 通知
-    swaylock      # 锁屏
-    wl-clipboard  # wl-copy / wl-paste
+    # ---- 小工具（待分到 screenshot / audio / power）----
     grim          # 截图
     slurp         # 框选截图区域
     brightnessctl # 亮度键
     playerctl     # 媒体键
     pavucontrol   # 音量面板
-    xwayland-satellite # X11 程序支持
 
     # ---- 浏览器 ----
     zen.packages.${pkgs.stdenv.hostPlatform.system}.default
 
     # ---- 终端工具 ----
-    zellij        # 终端复用器：分屏 / 标签页 / 布局
+    zellij        # 终端复用器
     yazi          # 终端文件管理器
     lazygit       # 终端 Git 客户端
     fzf           # 模糊搜索
