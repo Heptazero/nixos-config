@@ -1,32 +1,31 @@
 #!/usr/bin/env bash
-# where [关键词] —— 从任何地方跳到相关的配置文件
-# 不给关键词时弹 fuzzel 输入框；在 ~/nixos-config 里按内容搜，选中后用 nvim 打开
-# 搜的是文件内容，所以用配置里出现的词最准（opacity / focus-ring / waybar / 截图 ...）
+# where [关键词] —— 跳到相关的配置文件
+#   where        → 用当前聚焦窗口的 app_id 预填，直接定位它的配置
+#   where 关键词 → 用关键词预填
+# 模糊搜索用 fzf；没有终端（快捷键唤起）时自动开一个弹窗终端
 set -u
 
 ROOT="${NIXOS_CONFIG:-$HOME/nixos-config}"
-SELF="$(basename "$0")"
-q="${1:-}"
 
-if [ -z "$q" ]; then
-  q=$(fuzzel --dmenu --prompt="找配置: " --lines=0 2>/dev/null) || exit 0
-  [ -z "$q" ] && exit 0
+# 没有 TTY（比如从 niri 快捷键 spawn）→ 在弹窗终端里重跑自己
+if [ ! -t 0 ] || [ ! -t 1 ]; then
+  exec alacritty --class pop-where -e where "$@"
 fi
 
-mapfile -t files < <(grep -rIl --exclude-dir=.git --exclude="$SELF" -- "$q" "$ROOT" 2>/dev/null | head -40)
+# 当前聚焦窗口的 app_id（拿不到就空）
+app_id=$(niri msg --json focused-window 2>/dev/null | sed -n 's/.*"app_id":"\([^"]*\)".*/\1/p')
+query="${1:-$app_id}"
 
-if [ ${#files[@]} -eq 0 ]; then
-  notify-send "没找到「$q」" "换个关键词：opacity / focus-ring / waybar / 截图 / 代理" 2>/dev/null
-  echo "没找到包含「$q」的文件" >&2
-  exit 1
-fi
+preview='if command -v bat >/dev/null 2>&1; then bat --color=always --style=numbers --line-range=:100 -- "$ROOT/{}"; else sed -n "1,100p" "$ROOT/{}"; fi'
 
-if [ ${#files[@]} -eq 1 ]; then
-  target="${files[0]}"
-else
-  rel=$(printf '%s\n' "${files[@]}" | sed "s#^$ROOT/##" | fuzzel --dmenu --prompt="打开哪个: " --lines=12 2>/dev/null) || exit 0
-  [ -z "$rel" ] && exit 0
-  target="$ROOT/$rel"
-fi
+sel=$(find "$ROOT" \( -path "$ROOT/.git" -o -name node_modules \) -prune -o \
+        -type f \( -name '*.nix' -o -name '*.kdl' -o -name '*.toml' -o -name '*.jsonc' \
+                   -o -name '*.css' -o -name '*.sh' -o -name '*.fish' -o -name '*.md' \
+                   -o -name 'config' \) -print 2>/dev/null \
+      | sed "s#^$ROOT/##" \
+      | fzf --prompt="配置${app_id:+ [$app_id]}: " \
+            ${query:+--query="$query"} \
+            --preview "$preview" --preview-window=right:55% --height=100%)
 
-exec alacritty --class pop-where -e nvim "$target"
+[ -z "$sel" ] && exit 0
+exec nvim "$ROOT/$sel"
