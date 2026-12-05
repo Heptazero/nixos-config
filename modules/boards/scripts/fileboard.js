@@ -63,7 +63,7 @@ const HINTS = {
   '~/nixos-config': '★ 你的 NixOS 配置仓库（git 管理，系统权威配置都在这）',
   '~/nixos-config/default.nix': '组合层：只做 import，不放业务逻辑',
   '~/nixos-config/apply.sh': '把模块里的 config/ 和 scripts/ 软链到 $HOME',
-  '~/nixos-config/AGENTS.md': '给所有 AI 会话的架构规则（自动加载）',
+  '~/.dsh/AGENTS.md': '给所有 AI 会话的架构规则（自动加载，DSH 每次会话都读它）',
   '~/nixos-config/hosts': '设备目录：每台设备一个子目录',
   '~/nixos-config/hosts/laptop': '笔记本这台设备的配置 + 硬件',
   '~/nixos-config/modules': '能力模块：一个功能一个目录',

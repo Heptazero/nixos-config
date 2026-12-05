@@ -64,8 +64,11 @@
     brightnessctl
   ];
 
+  # ~/.local/bin 进 PATH：脚本之间用命令名互相调用，不写路径
+  environment.localBinInPath = true;
+
   environment.shellAliases = {
-    nconf = "sudo nvim /etc/nixos/configuration.nix";
-    nsw = "sudo nixos-rebuild switch --log-format internal-json |& nom";
+    nconf = "nvim $HOME/nixos-config/hosts/laptop/default.nix";
+    nsw = "sudo nixos-rebuild switch -I nixos-config=$HOME/nixos-config/default.nix --log-format internal-json |& nom";
   };
 }

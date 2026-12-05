@@ -32,26 +32,26 @@
   "clock": {
     "format": "{:%H:%M   %m-%d %a}",
     "tooltip-format": "<tt>{calendar}</tt>",
-    "on-click": "sh -c '~/.local/bin/manual 最常用'"
+    "on-click": "sh -c 'manual 最常用'"
   },
   "cpu": {
     "format": "CPU {usage}%",
     "interval": 2,
     "tooltip": false,
-    "on-click": "sh -c '~/.local/bin/manual 内存与 CPU'"
+    "on-click": "sh -c 'manual 内存与 CPU'"
   },
   "memory": {
     "format": "RAM {used:0.1f}G",
     "interval": 3,
     "tooltip-format": "{used:0.1f}G / {total:0.1f}G",
-    "on-click": "sh -c '~/.local/bin/manual 内存与 CPU'"
+    "on-click": "sh -c 'manual 内存与 CPU'"
   },
   "network": {
     "format-wifi": "WIFI {essid}",
     "format-ethernet": "LAN",
     "format-disconnected": "OFF",
     "tooltip-format": "{ifname} {ipaddr}",
-    "on-click": "sh -c '~/.local/bin/manual WiFi'"
+    "on-click": "sh -c 'manual WiFi'"
   },
   "bluetooth": {
     "format": "BT",
@@ -59,12 +59,12 @@
     "format-connected": "BT {device_alias}",
     "tooltip-format": "{controller_alias} · {controller_address}\n已连接 {num_connections} 个设备",
     "tooltip-format-connected": "{controller_alias}\n已连接 {num_connections} 个\n\n{device_enumerate}",
-    "on-click": "sh -c '~/.local/bin/manual 蓝牙'"
+    "on-click": "sh -c 'manual 蓝牙'"
   },
   "pulseaudio": {
     "format": "VOL {volume}%",
     "format-muted": "VOL mute",
-    "on-click": "sh -c '~/.local/bin/manual 音量'"
+    "on-click": "sh -c 'manual 音量'"
   },
   "battery": {
     "format": "BAT {capacity}%",
