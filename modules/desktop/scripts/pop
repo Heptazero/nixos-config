@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# pop <app_id 片段> <命令...>
+# 统一弹窗：已有这个窗口就关掉（再点一次=关闭），没有就启动。
+# 例子：pop pop-btop alacritty --class pop-btop -e btop
+set -uo pipefail
+
+match="${1:-}"
+shift || true
+if [ -z "$match" ] || [ $# -eq 0 ]; then
+  echo "用法: pop <app_id片段> <命令...>" >&2
+  exit 1
+fi
+
+id=$(niri msg windows 2>/dev/null | awk -v pat="$match" '
+  /^Window ID / { id = $3; sub(/:.*/, "", id) }
+  /^  App ID: /  { if (index($0, pat)) { print id; exit } }
+')
+
+if [ -n "$id" ]; then
+  if niri msg action close-window --id "$id" >/dev/null 2>&1; then
+    exit 0
+  fi
+fi
+
+exec "$@"

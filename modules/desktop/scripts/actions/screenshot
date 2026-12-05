@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# 截图 → 存文件 + 同时复制到剪贴板
+# 用法: screenshot [region|screen|window]
+set -u
+
+dir="$HOME/Pictures/Screenshots"
+mkdir -p "$dir" || exit 1
+file="$dir/Screenshot from $(date +'%Y-%m-%d %H-%M-%S').png"
+
+case "${1:-region}" in
+  screen)
+    grim "$file" || exit 1
+    ;;
+  region|window|*)
+    # 交互式框选；按 Esc 取消则直接退出
+    geo=$(slurp) || exit 0
+    [ -z "$geo" ] && exit 0
+    grim -g "$geo" "$file" || exit 1
+    ;;
+esac
+
+# 放进剪贴板（之后 Ctrl+V 就能直接粘贴）
+wl-copy < "$file" || exit 1
+
+# 没有通知服务也能用，有就提示一下
+command -v notify-send >/dev/null 2>&1 && \
+  notify-send -t 1500 "截图已复制到剪贴板" "$(basename "$file")" 2>/dev/null
+
+exit 0

@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# 实时日志（给 zellij 的日志窗格用）
+exec journalctl -f -n 80 --no-pager -o short-iso

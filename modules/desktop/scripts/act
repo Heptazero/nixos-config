@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+# 统一动作入口（快捷键会话维护）
+#
+#   act --list                列出所有已注册动作
+#   act <动作名> [参数...]     执行对应动作
+#
+# 约定：
+#   - 每个动作 = ~/.local/bin/actions/<名字>，可执行文件，谁实现谁维护
+#   - 清单     = ~/.local/share/actions/registry.tsv，一行一个动作
+#   - 快捷键会话只负责在 config.kdl 里 bind，不碰实现
+#
+# 动作名一旦定下就是接口，实现换掉不影响绑定。
+set -u
+
+ACTIONS_DIR="${ACTIONS_DIR:-$HOME/.local/bin/actions}"
+REGISTRY="${REGISTRY:-$HOME/.local/share/actions/registry.tsv}"
+
+list() {
+  if [ -f "$REGISTRY" ]; then
+    grep -v '^[[:space:]]*#' "$REGISTRY" 2>/dev/null |
+      awk -F'\t' 'NF >= 3 { printf "  %-20s %-8s %s\n", $1, $2, $3 }'
+  fi
+  # 有实现但没登记的动作，也列出来（提醒去补登记）
+  if [ -d "$ACTIONS_DIR" ]; then
+    for f in "$ACTIONS_DIR"/*; do
+      [ -x "$f" ] || continue
+      n=$(basename "$f")
+      if ! grep -q "^${n}"$'\t' "$REGISTRY" 2>/dev/null; then
+        printf "  %-20s %-8s %s\n" "$n" "(未登记)" "(缺说明)"
+      fi
+    done
+  fi
+}
+
+name="${1:-}"
+case "$name" in
+  ""|"-h"|"--help")
+    echo "用法: act <动作名> [参数...]"
+    echo "      act --list"
+    echo
+    echo "已注册动作:"
+    list
+    exit 0
+    ;;
+  "--list"|"-l")
+    list
+    exit 0
+    ;;
+esac
+
+shift
+
+if [ ! -x "$ACTIONS_DIR/$name" ]; then
+  echo "act: 未注册的动作: $name" >&2
+  echo "可用动作:" >&2
+  list >&2
+  exit 127
+fi
+
+exec "$ACTIONS_DIR/$name" "$@"

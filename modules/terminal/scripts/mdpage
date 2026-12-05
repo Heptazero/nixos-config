@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# mdpage <文件.md> —— 渲染后用 less 分页
+/home/heptazero/.local/bin/mdview "$1" | less -R

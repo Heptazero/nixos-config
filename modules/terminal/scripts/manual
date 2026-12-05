@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# manual [关键词]  —— 打开终端手册；给关键词则只显示对应章节
+# 例：manual 蓝牙 / manual 内存 / manual
+FILE="${MANUAL_FILE:-$HOME/Desktop/终端手册.md}"
+topic="${1:-}"
+
+if [ -z "$topic" ]; then
+  exec /home/heptazero/.local/bin/pop pop-manual alacritty --class pop-manual -e /home/heptazero/.local/bin/mdpage "$FILE"
+fi
+
+tmp="/tmp/manual-$(printf '%s' "$topic" | tr -c 'a-zA-Z0-9' '_').md"
+
+awk -v pat="$topic" '
+  BEGIN { p = tolower(pat) }
+  /^## / { if (found) exit; if (index(tolower($0), p)) found = 1 }
+  found { print }
+' "$FILE" > "$tmp"
+
+if [ ! -s "$tmp" ]; then
+  {
+    printf '手册里没有「%s」这一节。\n\n可用的章节：\n' "$topic"
+    grep '^## ' "$FILE"
+  } > "$tmp"
+fi
+
+exec /home/heptazero/.local/bin/pop pop-manual alacritty --class pop-manual -e /home/heptazero/.local/bin/mdpage "$tmp"
