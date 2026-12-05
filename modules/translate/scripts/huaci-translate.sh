@@ -6,14 +6,15 @@
 # 调试：HUACI_DRY=1 只写日志
 set -uo pipefail
 
-export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/1000}"
+export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
 # 自动找当前 Wayland display（niri 一般叫 wayland-1/2）
 if [ -z "${WAYLAND_DISPLAY:-}" ] || [ ! -S "$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY" ]; then
   newest=$(ls -t "$XDG_RUNTIME_DIR"/wayland-* 2>/dev/null | head -1)
   [ -n "$newest" ] && export WAYLAND_DISPLAY=$(basename "$newest")
 fi
 
-LOG=/tmp/huaci.log
+LOG="${XDG_STATE_HOME:-$HOME/.local/state}/huaci/huaci.log"
+mkdir -p "$(dirname "$LOG")"
 POLL=0.3
 MINLEN=4
 MAXLEN=400

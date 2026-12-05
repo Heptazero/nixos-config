@@ -7,6 +7,7 @@ const os = require('node:os');
 const { execFileSync } = require('node:child_process');
 
 const HOME = os.homedir();
+const DATA = process.env.XDG_DATA_HOME || path.join(HOME, '.local/share');
 const SESS_DIR = path.join(HOME, '.dsh/sessions');
 const PORT = Number(process.env.PORT || 8099);
 const HOST = process.env.HOST || '127.0.0.1';
@@ -147,7 +148,7 @@ tick(); setInterval(tick, 3000);
 const server = http.createServer((req, res) => {
   try {
     if (req.url.startsWith('/api/notes')) {
-      const f = path.join(HOME, '.local/share/session-board/notes.md');
+      const f = path.join(DATA, 'session-board/notes.md');
       const text = fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : '（还没有共享记录）';
       res.writeHead(200, { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' });
       res.end(text);

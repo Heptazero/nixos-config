@@ -15,7 +15,7 @@ import re
 import time
 from datetime import datetime
 
-BASE = os.path.expanduser("~/.local/share/rime-corrector")
+BASE = os.path.join(os.environ.get("XDG_DATA_HOME", os.path.expanduser("~/.local/share")), "rime-corrector")
 LOG = os.path.join(BASE, "keys.log")
 OUT = os.path.join(BASE, "corrections.jsonl")
 

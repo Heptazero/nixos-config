@@ -1,14 +1,16 @@
 #!/usr/bin/env bash
 # manual [关键词]  —— 打开终端手册；给关键词则只显示对应章节
 # 例：manual 蓝牙 / manual 内存 / manual
-FILE="${MANUAL_FILE:-$HOME/nixos-config/modules/terminal/docs/终端手册.md}"
+# 手册和脚本同属 terminal 模块：按自身位置定位，不写死家目录
+SELF="$(readlink -f "${BASH_SOURCE[0]}")"
+FILE="${MANUAL_FILE:-$(dirname "$SELF")/../docs/终端手册.md}"
 topic="${1:-}"
 
 if [ -z "$topic" ]; then
   exec pop pop-manual alacritty --class pop-manual -e mdpage "$FILE"
 fi
 
-tmp="/tmp/manual-$(printf '%s' "$topic" | tr -c 'a-zA-Z0-9' '_').md"
+tmp="$(mktemp "${TMPDIR:-/tmp}/manual-XXXXXX.md")"
 
 awk -v pat="$topic" '
   BEGIN { p = tolower(pat) }

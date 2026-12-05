@@ -9,7 +9,7 @@ const { execFile } = require('node:child_process');
 const HOME = os.homedir();
 const PORT = Number(process.env.PORT || 8098);
 const HOST = process.env.HOST || '127.0.0.1';
-const DB = path.join(HOME, '.local/share/fileboard/meta.json');
+const DB = path.join(process.env.XDG_DATA_HOME || path.join(HOME, '.local/share'), 'fileboard/meta.json');
 
 fs.mkdirSync(path.dirname(DB), { recursive: true });
 let meta = {};
@@ -46,10 +46,11 @@ const HINTS = {
   '~/.dsh/sessions': '每个会话的完整日志（看板就是读这里）',
   '~/.cache': '缓存，删了不影响使用，只会重新生成',
   '~/Desktop': '桌面（已清空，临时文件别长期放这）',
-  '~/notes': '★ 你的 Obsidian 库：笔记、项目、资料全在里头',
-  '~/notes/99_assets': '库里的附件区（图片、PDF 等二进制都放这）',
-  '~/notes/99_assets/attachments': '★ 截图自动存这里，文件名是时间戳（如 20261205-213012.png），笔记里用 ![[文件名]] 引用',
-  '~/archive': '完结不常用的整块东西（含旧报告）',
+  '~/Documents': '个人资料（XDG 标准位置）：库、归档都在这',
+  '~/Documents/notes': '★ 你的 Obsidian 库：笔记、项目、资料全在里头',
+  '~/Documents/notes/99_assets': '库里的附件区（图片、PDF 等二进制都放这）',
+  '~/Documents/notes/99_assets/attachments': '★ 截图自动存这里，文件名是时间戳（如 20261205-213012.png），笔记里用 ![[文件名]] 引用',
+  '~/Documents/archive': '完结不常用的整块东西（含旧报告）',
   '~/nixos-config/modules/terminal/docs/终端手册.md': '★ 终端手册正文（Win+Shift+M 打开的就是它）',
   '~/Pictures': '图片（旧的 GNOME/niri 截图在 Screenshots/；新截图直接进库的附件区）',
   '~/.config/mihomo': '代理（mihomo）的配置目录',

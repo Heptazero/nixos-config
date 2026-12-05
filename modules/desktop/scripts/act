@@ -12,8 +12,9 @@
 # 动作名一旦定下就是接口，实现换掉不影响绑定。
 set -u
 
-ACTIONS_DIR="${ACTIONS_DIR:-$HOME/.local/bin/actions}"
-REGISTRY="${REGISTRY:-$HOME/.local/share/actions/registry.tsv}"
+SELF_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ACTIONS_DIR="${ACTIONS_DIR:-$SELF_DIR/actions}"
+REGISTRY="${REGISTRY:-${XDG_DATA_HOME:-$HOME/.local/share}/actions/registry.tsv}"
 
 list() {
   if [ -f "$REGISTRY" ]; then

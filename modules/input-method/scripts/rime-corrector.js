@@ -15,7 +15,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 
-const BASE = path.join(os.homedir(), '.local/share/rime-corrector');
+const BASE = path.join(process.env.XDG_DATA_HOME || path.join(os.homedir(), '.local/share'), 'rime-corrector');
 const LOG = path.join(BASE, 'keys.log');
 const OUT = path.join(BASE, 'corrections.jsonl');
 

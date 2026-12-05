@@ -10,7 +10,7 @@
 # 附件根目录可用 ATTACH_ROOT 覆盖（例如库不在 ~/notes 时）
 set -u
 
-root="${ATTACH_ROOT:-$HOME/notes/99_assets/attachments}"
+root="${ATTACH_ROOT:-$HOME/Documents/notes/99_assets/attachments}"
 
 tmp="$(mktemp --suffix=.png)" || exit 1
 trap 'rm -f "$tmp"' EXIT
