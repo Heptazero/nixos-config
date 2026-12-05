@@ -1,6 +1,6 @@
-# alacritty 配置（terminal 模块）—— Nord 配色，和顶栏 waybar 同一套
+# alacritty 配置（terminal 模块）—— Monokai 配色
 [window]
-opacity = 0.92
+opacity = 0.85
 padding = { x = 14, y = 12 }
 dynamic_padding = true
 
@@ -12,33 +12,33 @@ italic = { family = "JetBrainsMono Nerd Font", style = "Italic" }
 
 [colors]
 [colors.primary]
-background = "#2e3440"
-foreground = "#d8dee9"
+background = "#272822"
+foreground = "#f8f8f2"
 
 [colors.normal]
-black = "#3b4252"
-red = "#bf616a"
-green = "#a3be8c"
-yellow = "#ebcb8b"
-blue = "#81a1c1"
-magenta = "#b48ead"
-cyan = "#88c0d0"
-white = "#e5e9f0"
+black = "#272822"
+red = "#f92672"
+green = "#a6e22e"
+yellow = "#f4bf75"
+blue = "#66d9ef"
+magenta = "#ae81ff"
+cyan = "#a1efe4"
+white = "#f8f8f2"
 
 [colors.bright]
-black = "#4c566a"
-red = "#bf616a"
-green = "#a3be8c"
-yellow = "#ebcb8b"
-blue = "#81a1c1"
-magenta = "#b48ead"
-cyan = "#8fbcbb"
-white = "#eceff4"
+black = "#75715e"
+red = "#f92672"
+green = "#a6e22e"
+yellow = "#f4bf75"
+blue = "#66d9ef"
+magenta = "#ae81ff"
+cyan = "#a1efe4"
+white = "#f9f8f5"
 
 [colors.cursor]
-text = "#2e3440"
-cursor = "#d8dee9"
+text = "#272822"
+cursor = "#f8f8f2"
 
 [colors.selection]
-text = "#eceff4"
-background = "#4c566a"
+text = "#f8f8f2"
+background = "#49483e"

@@ -23,5 +23,6 @@
     yazi    # 终端文件管理器
     lazygit # 终端 Git 客户端
     fzf     # 模糊搜索
+    bat     # 带语法高亮的 cat（Monokai 主题，见 ~/.config/bat/config）
   ];
 }

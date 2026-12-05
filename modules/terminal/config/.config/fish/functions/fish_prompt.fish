@@ -3,26 +3,26 @@ function fish_prompt
     set -l code $status
     set -l cwd (prompt_pwd)
 
-    # 当前目录：青色加粗
-    set_color --bold 88c0d0
+    # 当前目录：Monokai 蓝加粗
+    set_color --bold 66d9ef
     echo -n $cwd
 
     # git 分支（在仓库里时）
     set -l branch (git branch --show-current 2>/dev/null)
     if test -n "$branch"
-        set_color 4c566a
+        set_color 75715e
         echo -n ' '
-        set_color ebcb8b
+        set_color f4bf75
         echo -n " $branch"
     end
 
-    # 换行，提示符：成功绿 / 失败红
+    # 换行，提示符：成功绿 / 失败粉
     set_color normal
     echo
     if test $code -eq 0
-        set_color a3be8c
+        set_color a6e22e
     else
-        set_color bf616a
+        set_color f92672
     end
     echo -n '❯ '
     set_color normal

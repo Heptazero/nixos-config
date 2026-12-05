@@ -22,5 +22,6 @@
     ../../modules/screenshot
     ../../modules/transfer
     ../../modules/boards
+    ../../modules/ai
   ];
 }
