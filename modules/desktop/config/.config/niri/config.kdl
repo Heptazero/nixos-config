@@ -159,15 +159,15 @@ layout {
         // off
 
         // How many logical pixels the ring extends out from the windows.
-        width 2
+        width 3
 
         // Colors can be set in a variety of ways:
         // - CSS named colors: "red"
         // - RGB hex: "#rgb", "#rgba", "#rrggbb", "#rrggbbaa"
         // - CSS-like notation: "rgb(255, 127, 0)", rgba(), hsl() and a few others.
 
-        // Color of the ring on the active monitor.（Monokai 绿，和终端统一，不再用默认蓝）
-        active-color "#a6e22e"
+        // Color of the ring on the active monitor.（Monokai 品红/紫）
+        active-color "#ae81ff"
 
         // Color of the ring on inactive monitors.
         //
@@ -283,7 +283,9 @@ hotkey-overlay {
 // Additionally, clients will be informed that they are tiled, removing some client-side rounded corners.
 // This option will also fix border/focus ring drawing behind some semitransparent windows.
 // After enabling or disabling this, you need to restart the apps for this to take effect.
-// prefer-no-csd
+// 让客户端尽量省略自绘边框，niri 改为在窗口四周画环/边框，
+// 修掉「半透明窗口整个被染色」的问题（focus ring 不再画在窗口背后）。
+prefer-no-csd
 
 // You can change the path where screenshots are saved.
 // A ~ at the front will be expanded to the home directory.
@@ -339,10 +341,9 @@ window-rule {
     // block-out-from "screencast"
 }
 
-// Example: enable rounded corners for all windows.
-// (This example rule is commented out with a "/-" in front.)
-/-window-rule {
-    geometry-corner-radius 12
+// 所有窗口圆角（配合 prefer-no-csd，niri 真正裁出圆角，而不是画在背后）
+window-rule {
+    geometry-corner-radius 8
     clip-to-geometry true
 }
 
