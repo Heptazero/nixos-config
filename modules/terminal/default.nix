@@ -116,15 +116,26 @@ in
     # 安装后的文件名也用英文（仓库里一律不许出现中文文件名/目录名）
     xdg.dataFile."terminal/manual.md".source = ./docs/terminal-manual.md;
     home.file = hmFiles.binFrom ./scripts;
+
+    # nushell：并存，**不**设成默认 shell（下面 users.defaultUserShell 仍是 fish）。
+    # 定位是工具而不是家：处理结构化数据（ls | where size > 10mb、JSON/CSV）
+    # 比 fish 顺手，但管道语义是「表」不是「文本」，日常敲命令容易别扭。
+    #
+    # 配色故意不写 hex：这里只关横幅、定编辑模式；颜色全部走 ANSI 色名，
+    # 真正的值由 alacritty 的 16 色决定 —— palette 依旧是唯一来源，
+    # 换配色时这里一个字都不用改（和 fish 的做法一致）。
+    programs.nushell = {
+      enable = true;
+      settings = {
+        show_banner = false;   # 极简：不要每次启动那面横幅
+        edit_mode = "emacs";
+      };
+    };
   };
 
   users.defaultUserShell = pkgs.fish;
 
   programs.fish.enable = true;
-  programs.fish.shellAliases = {
-    nconf = "nvim $HOME/nixos-config/hosts/laptop/default.nix";
-    nsw = "sudo nixos-rebuild switch --flake $HOME/nixos-config#laptop --log-format internal-json 2>&1 | nom";
-  };
 
   fonts.packages = with pkgs; [
     noto-fonts
