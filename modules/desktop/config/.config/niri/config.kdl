@@ -270,6 +270,14 @@ layout {
 // This line starts waybar, a commonly used bar for Wayland compositors.
 spawn-at-startup "waybar"
 
+// 授权代理：polkitd 判定「需要用户确认」后，得有人弹那个密码窗口。
+// 缺了它，挂载磁盘、图形装包这类需要提权的操作会静默失败（点了没反应）。
+spawn-at-startup "@polkit-agent@"
+
+// 剪贴板历史：常驻监听，每次复制都存一条进 cliphist。
+// ×掉再打开系统也不会停，它跟着 niri 会话走，会话结束才退出。
+spawn-sh-at-startup "wl-paste --watch cliphist store"
+
 // To run a shell command (with variables, pipes, etc.), use spawn-sh-at-startup:
 // spawn-sh-at-startup "qs -c ~/source/qs/MyAwesomeShell"
 
@@ -389,6 +397,8 @@ binds {
     // Suggested binds for running programs: terminal, app launcher, screen locker.
     Mod+T hotkey-overlay-title="Open a Terminal: alacritty" { spawn "alacritty"; }
     Mod+D hotkey-overlay-title="Run an Application: fuzzel" { spawn "fuzzel"; }
+    Mod+V hotkey-overlay-title="Clipboard History: cliphist" { spawn-sh "cliphist list | fuzzel --dmenu | cliphist decode | wl-copy"; }
+
     // 打开终端手册（浮窗，再按一次关掉）
     Mod+Shift+M hotkey-overlay-title="Open the Terminal Cheatsheet" { spawn-sh "manual"; }
     Mod+Shift+G hotkey-overlay-title="Jump to the config file" { spawn-sh "where"; }
@@ -611,8 +621,10 @@ binds {
     Mod+Shift+Equal { set-window-height "+10%"; }
 
     // Move the focused window between the floating and the tiling layout.
-    Mod+V       { toggle-window-floating; }
-    Mod+Shift+V { switch-focus-between-floating-and-tiling; }
+    // niri 原版是 Mod+V / Mod+Shift+V，但 Mod+V 让给了剪贴板历史（Win+V 的习惯），
+    // 所以这一对整体往上挪一格，保持「同一个键位家族」。
+    Mod+Shift+V { toggle-window-floating; }
+    Mod+Alt+V   { switch-focus-between-floating-and-tiling; }
 
     // Toggle tabbed column display mode.
     // Windows in this column will appear as vertical tabs,

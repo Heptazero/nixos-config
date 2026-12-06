@@ -31,9 +31,11 @@ let
   '';
 
   # niri 的 KDL 没有 import，只能在求值期把 @占位符@ 换掉。
+  # @polkit-agent@ 必须是完整 store 路径：polkit_gnome 只把程序装在 libexec/，
+  # 不进 PATH，所以写命令名会「找不到命令」直接失败（静默，看不出来）。
   niriConfig = builtins.replaceStrings
-    [ "@accent@" "@fg-dim@" "@urgent@" "@shadow@" ]
-    [ "#${palette.accent}" "#${palette.fg-dim}" "#${palette.urgent}" (rgba palette.fg-strong "0.35") ]
+    [ "@accent@" "@fg-dim@" "@urgent@" "@shadow@" "@polkit-agent@" ]
+    [ "#${palette.accent}" "#${palette.fg-dim}" "#${palette.urgent}" (rgba palette.fg-strong "0.35") "${pkgs.polkit_gnome}/libexec/polkit-gnome-authentication-agent-1" ]
     (builtins.readFile ./config/.config/niri/config.kdl);
 in
 {
@@ -89,5 +91,32 @@ in
     swaylock      # 锁屏
     wl-clipboard  # wl-copy / wl-paste
     xwayland-satellite # X11 程序支持
+
+    # 授权弹窗的「询问方」。polkitd 判定「需要用户确认」之后，
+    # 得有程序去弹那个窗口；没有它，提权的 GUI 操作会静默失败。
+    # 由 niri 的 spawn-at-startup 拉起（见 config.kdl）。
+    polkit_gnome
+
+    cliphist      # 剪贴板历史，wl-paste --watch 往里存，Mod+V 调出
+    imv           # 看图（Wayland 原生，键盘操作）
+    mpv           # 视频
   ];
+
+  # 双击什么文件用什么程序打开。不设的话文件管理器只能猜，
+  # 经常出现「双击图片没反应」——不是坏了，是没人告诉它用谁开。
+  home-manager.users.heptazero.xdg.mimeApps = {
+    enable = true;
+    defaultApplications = {
+      "image/png" = "imv.desktop";
+      "image/jpeg" = "imv.desktop";
+      "image/gif" = "imv.desktop";
+      "image/webp" = "imv.desktop";
+      "image/bmp" = "imv.desktop";
+      "image/svg+xml" = "imv.desktop";
+      "video/mp4" = "mpv.desktop";
+      "video/webm" = "mpv.desktop";
+      "video/x-matroska" = "mpv.desktop";
+      "video/quicktime" = "mpv.desktop";
+    };
+  };
 }
