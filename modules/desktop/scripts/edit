@@ -17,12 +17,21 @@ case "$src" in
   niri)   f="$repo/modules/desktop/config/.config/niri/config.kdl" ;;
   waybar) f="$repo/modules/desktop/config/.config/waybar/config.jsonc" ;;
   fish)   f="$repo/modules/terminal/config/.config/fish/config.fish" ;;
-  Antigravity|Code) f="$conf/$src/User/keybindings.json" ;;
   mpv)    f="$conf/mpv/input.conf" ;;
-  *)
-    echo "未知来源：${src:-（空）}" >&2
-    echo "可用：niri waybar fish Antigravity Code mpv" >&2
+  "")
+    echo "用法：edit <来源> <行号>" >&2
+    echo "来源：niri / waybar / fish / mpv，或任意编辑器名（如 Antigravity、Code）" >&2
     exit 1
+    ;;
+  *)
+    # 剩下的一律当 VS Code 系编辑器，跟 keys 的通配发现对齐：
+    # keys 从 $conf/*/User/keybindings.json 收，edit 就往同一个位置开。
+    f="$conf/$src/User/keybindings.json"
+    if [ ! -f "$f" ]; then
+      echo "找不到来源：$src" >&2
+      echo "试过：$f" >&2
+      exit 1
+    fi
     ;;
 esac
 

@@ -6,12 +6,14 @@
 #
 # 数据来源：
 #   niri   ~/.config/niri/config.kdl      （实时解析，含行号）
-#   编辑器 ~/.config/<名字>/User/keybindings.json（VS Code 系的自定义键位，有才读）
+#   编辑器 ~/.config/*/User/keybindings.json（通配发现：Antigravity / Code / Cursor /
+#          Windsurf 等任何 VS Code 系，只要存在就自动收，新增程序不用改脚本）
 #   mpv    ~/.config/mpv/input.conf       （有才读）
 # 应用内默认键位是编译进程序的，没有文件可读，这是行业现实，不是偷懒。
 set -u
 
-cfg="${XDG_CONFIG_HOME:-$HOME/.config}/niri/config.kdl"
+conf="${XDG_CONFIG_HOME:-$HOME/.config}"
+cfg="$conf/niri/config.kdl"
 doc="${XDG_DATA_HOME:-$HOME/.local/share}/docs/shortcuts.md"
 out="${XDG_CACHE_HOME:-$HOME/.cache}/keys/index.html"
 rule="$(printf '─%.0s' {1..62})"
@@ -139,6 +141,17 @@ collect_vscode() {
   done < "$f"
 }
 
+# 通配发现 VS Code 系编辑器：~/.config/<名字>/User/keybindings.json
+# 不用枚举 Antigravity / Code / Cursor……装哪个收哪个，新增程序不必改脚本。
+collect_editors() {
+  local f name
+  for f in "$conf"/*/User/keybindings.json; do
+    [ -e "$f" ] || continue        # 没有任何匹配时 glob 会留下字面量，跳过
+    name="$(basename "$(dirname "$(dirname "$f")")")"
+    collect_vscode "$name" "$f"
+  done
+}
+
 # mpv：input.conf 一行一条  键 命令
 collect_mpv() {
   local f=$1
@@ -148,9 +161,8 @@ collect_mpv() {
 
 collect_all() {
   collect_niri
-  collect_vscode Antigravity "${XDG_CONFIG_HOME:-$HOME/.config}/Antigravity/User/keybindings.json"
-  collect_vscode Code "${XDG_CONFIG_HOME:-$HOME/.config}/Code/User/keybindings.json"
-  collect_mpv "${XDG_CONFIG_HOME:-$HOME/.config}/mpv/input.conf"
+  collect_editors
+  collect_mpv "$conf/mpv/input.conf"
 }
 
 # ── 文本模式 ──
