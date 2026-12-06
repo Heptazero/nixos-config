@@ -69,6 +69,28 @@ let
     background = "#${night.line}"
   '';
 
+  # 打字时的着色：只有 4 种颜色，别的一律正常色。
+  # 命令/路径 = 蓝 · 错误 = 红 · 注释和补全建议 = 灰 · 其余一律不染色。
+  fishSyntax = ''
+    # 由 shared/palette.nix 生成，不要手改
+    set -g fish_color_normal         normal
+    set -g fish_color_command        ${hue.blue}
+    set -g fish_color_param          normal
+    set -g fish_color_quote          normal
+    set -g fish_color_operator       normal
+    set -g fish_color_redirection    normal
+    set -g fish_color_escape         ${hue.blue}
+    set -g fish_color_error          ${hue.red}
+    set -g fish_color_comment        ${night.dim}
+    set -g fish_color_autosuggestion ${night.dim}
+    set -g fish_color_valid_path     --underline
+    set -g fish_color_cwd            ${hue.blue}
+    set -g fish_color_cwd_root       ${hue.red}
+    set -g fish_color_selection      --background=${night.line}
+    set -g fish_color_search_match   --background=${night.line}
+    set -g fish_color_disabled       ${night.dim}
+  '';
+
   # fish 的 conf.d 会被自动 source，prompt 里就不用自己 source 了
   fishColors = ''
     # 由 shared/palette.nix 生成，不要手改
@@ -85,6 +107,7 @@ in
       "fish/config.fish".source = ./config/.config/fish/config.fish;
       "fish/functions/fish_prompt.fish".source = ./config/.config/fish/functions/fish_prompt.fish;
       "fish/conf.d/colors.fish".text = fishColors;
+      "fish/conf.d/syntax.fish".text = fishSyntax;
       "bat/config".source = ./config/.config/bat/config;
       "alacritty/alacritty.toml".source = ./config/.config/alacritty/alacritty.toml;
       "alacritty/colors.toml".text = alacrittyColors;

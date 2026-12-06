@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# mem-pie —— 内存占用扇形，给 waybar 的 custom/memory 用
+#
+# 输出一行 JSON（waybar custom 模块认这个格式）：
+#   {"text":"<饼图> 43%","class":"ok|warn|err","tooltip":"..."}
+#
+# 饼图用 Nerd Font 的 8 段圆形切片（U+F0A9E..U+F0AA5 = 1/8 .. 8/8），
+# 一个字符就是一张扇形图，不占宽度。
+set -u
+
+read -r total avail < <(awk '
+  /^MemTotal:/     { t = $2 }
+  /^MemAvailable:/ { a = $2 }
+  END              { print t, a }
+' /proc/meminfo)
+
+used=$((total - avail))
+pct=$((used * 100 / total))
+
+# 8 段：1/8 到 8/8
+slices=(
+  $'\U000F0A9E' $'\U000F0A9F' $'\U000F0AA0' $'\U000F0AA1'
+  $'\U000F0AA2' $'\U000F0AA3' $'\U000F0AA4' $'\U000F0AA5'
+)
+idx=$((pct * 8 / 100))
+[ "$idx" -lt 1 ] && idx=1
+[ "$idx" -gt 8 ] && idx=8
+glyph=${slices[$((idx - 1))]}
+
+if [ "$pct" -ge 85 ]; then
+  cls=err
+elif [ "$pct" -ge 60 ]; then
+  cls=warn
+else
+  cls=ok
+fi
+
+tip=$(awk -v u="$used" -v t="$total" 'BEGIN {
+  printf "已用 %.1f / %.0f GiB（剩 %.1f GiB）", u/1048576, t/1048576, (t-u)/1048576
+}')
+
+printf '{"text":"%s %d%%","class":"%s","tooltip":"%s"}\n' "$glyph" "$pct" "$cls" "$tip"

@@ -13,30 +13,29 @@ let
     b = hex2int (builtins.substring 4 2 c);
   in "rgba(${toString r}, ${toString g}, ${toString b}, ${a})";
 
-  # 顶栏配色：只暴露 CSS 变量，style.css 里一行色号都不写
+  # 顶栏配色。waybar 跑的是 GTK3 的 CSS，它**不支持** CSS 变量（var()/:root），
+  # 只认 GTK 自己的 @define-color + @名字。这条 14:45 踩过：写 :root 会让 waybar 直接退出。
   waybarColors = ''
     /* 由 shared/palette.nix 生成，不要手改 */
-    :root {
-      --bg:           #${palette.bg};
-      --bg-bright:    #${palette.bg-bright};
-      --bg-dim:       #${palette.bg-dim};
-      --bg-hover:     #${palette.bg-hover};
-      --border:       #${palette.border};
-      --fg:           #${palette.fg};
-      --fg-dim:       #${palette.fg-dim};
-      --fg-strong:    #${palette.fg-strong};
-      --accent:       #${palette.accent};
-      --accent-alt:   #${palette.accent-alt};
-      --accent-alt-deep: #${palette.accent-alt-deep};
-      --ok:           #${palette.ok};
-      --warn:         #${palette.warn};
-      --err:          #${palette.err};
-      --urgent:       #${palette.urgent};
-      --on-accent:    #${palette.on-accent};
-      --bar-bg:       ${rgba palette.bg-bright "0.93"};
-      --tooltip-bg:   ${rgba palette.bg-bright "0.97"};
-      --chip-bg:      ${rgba palette.fg-strong "0.06"};
-    }
+    @define-color bg #${palette.bg};
+    @define-color bg_bright #${palette.bg-bright};
+    @define-color bg_dim #${palette.bg-dim};
+    @define-color bg_hover #${palette.bg-hover};
+    @define-color border #${palette.border};
+    @define-color fg #${palette.fg};
+    @define-color fg_dim #${palette.fg-dim};
+    @define-color fg_strong #${palette.fg-strong};
+    @define-color accent #${palette.accent};
+    @define-color accent_alt #${palette.accent-alt};
+    @define-color accent_alt_deep #${palette.accent-alt-deep};
+    @define-color ok #${palette.ok};
+    @define-color warn #${palette.warn};
+    @define-color err #${palette.err};
+    @define-color urgent #${palette.urgent};
+    @define-color on_accent #${palette.on-accent};
+    @define-color bar_bg ${rgba palette.bg-bright "0.93"};
+    @define-color tooltip_bg ${rgba palette.bg-bright "0.97"};
+    @define-color chip_bg ${rgba palette.fg-strong "0.06"};
   '';
 
   # niri 的 KDL 没有 import，只能在求值期把 @占位符@ 换掉。

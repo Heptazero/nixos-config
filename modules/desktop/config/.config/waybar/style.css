@@ -1,7 +1,8 @@
 /* 顶栏样式（desktop 模块）
-   颜色一律走 var(--x)，值来自 ~/.config/waybar/colors.css，
+   颜色一律写 @名字，定义在 ~/.config/waybar/colors.css（GTK 的 @define-color），
    而 colors.css 由 shared/palette.nix 生成。
-   这里不许写 #xxxxxx —— 换配色只改 palette.nix。 */
+   这里不许写 #xxxxxx —— 换配色只改 palette.nix。
+   注意：waybar 是 GTK3，不支持 var()/--变量，只能 @define-color + @名字。 */
 
 @import url("colors.css");
 
@@ -15,53 +16,53 @@
 }
 
 window#waybar {
-  background: var(--bar-bg);
-  color: var(--fg);
+  background: @bar_bg;
+  color: @fg;
 }
 
 tooltip {
-  background: var(--tooltip-bg);
-  border: 1px solid var(--border);
+  background: @tooltip_bg;
+  border: 1px solid @border;
   border-radius: 8px;
-  color: var(--fg);
+  color: @fg;
 }
 tooltip label {
-  color: var(--fg);
+  color: @fg;
 }
 
 #workspaces button {
   padding: 0 6px;
   margin: 6px 2px;
   border-radius: 6px;
-  color: var(--fg-dim);
+  color: @fg_dim;
   background: transparent;
 }
 #workspaces button:hover {
-  background: var(--bg-hover);
-  color: var(--fg-strong);
+  background: @bg_hover;
+  color: @fg_strong;
 }
 #workspaces button.active,
 #workspaces button.focused {
-  color: var(--on-accent);
-  background: var(--accent);
+  color: @on_accent;
+  background: @accent;
 }
 #workspaces button.urgent {
-  color: var(--on-accent);
-  background: var(--urgent);
+  color: @on_accent;
+  background: @urgent;
 }
 
 #window {
   padding: 0 10px;
-  color: var(--fg-dim);
+  color: @fg_dim;
 }
 
 #clock {
   padding: 0 14px;
-  color: var(--accent-alt-deep);
+  color: @accent_alt_deep;
 }
 
 #cpu,
-#memory,
+#custom-memory,
 #network,
 #bluetooth,
 #pulseaudio,
@@ -69,19 +70,22 @@ tooltip label {
   padding: 0 10px;
   margin: 6px 2px;
   border-radius: 6px;
-  background: var(--chip-bg);
+  background: @chip_bg;
 }
 
-#cpu { color: var(--ok); }
-#memory { color: var(--warn); }
-#network { color: var(--accent-alt); }
-#bluetooth { color: var(--accent-alt); }
-#bluetooth.connected { color: var(--ok); }
-#bluetooth.disabled, #bluetooth.off { color: var(--fg-dim); }
-#pulseaudio { color: var(--accent); }
-#battery { color: var(--ok); }
-#battery.warning { color: var(--warn); }
-#battery.critical { color: var(--err); }
+#cpu { color: @ok; }
+#custom-memory { color: @warn; }
+#custom-memory.ok { color: @ok; }
+#custom-memory.warn { color: @warn; }
+#custom-memory.err { color: @err; }
+#network { color: @accent_alt; }
+#bluetooth { color: @accent_alt; }
+#bluetooth.connected { color: @ok; }
+#bluetooth.disabled, #bluetooth.off { color: @fg_dim; }
+#pulseaudio { color: @accent; }
+#battery { color: @ok; }
+#battery.warning { color: @warn; }
+#battery.critical { color: @err; }
 
 #tray {
   padding: 0 8px;
