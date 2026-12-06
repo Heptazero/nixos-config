@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
-# 截图 → 存进 Obsidian 附件区 + 复制到剪贴板
+# 截图 → 存到 ~/Pictures/Screenshots + 复制到剪贴板
 # 用法: screenshot [region|screen|window]
 #
 # 命名规则：时间戳，精确到秒，同一秒重复则加 -2 -3。
-#   20261205-213012.png
+#   20261206-130000.png
 #   - 可读：一眼看出什么时候截的，文件名排序 = 时间排序
 #   - 唯一：秒级时间戳够用，撞名时自动加序号，不改已有文件
-#   - 笔记里只写 ![[20261205-213012.png]]，Obsidian 按文件名解析，不含路径
-# 附件根目录可用 ATTACH_ROOT 覆盖（例如库不在 ~/notes 时）
+# 目录跟 niri 内置截图保持一致，遵循 XDG：
+#   ${XDG_PICTURES_DIR:-~/Pictures}/Screenshots
 set -u
 
-root="${ATTACH_ROOT:-$HOME/Documents/notes/99_assets/attachments}"
+root="${XDG_PICTURES_DIR:-$HOME/Pictures}/Screenshots"
 
 tmp="$(mktemp --suffix=.png)" || exit 1
 trap 'rm -f "$tmp"' EXIT
@@ -40,16 +40,14 @@ done
 mv -f "$tmp" "$dest" || exit 1
 trap - EXIT
 
-name="$(basename "$dest")"
-
 # 图片进剪贴板（可直接 Ctrl+V 粘到聊天/文档）
 wl-copy < "$dest" || exit 1
 
-# 有通知服务就提示：把 markdown 引用直接显示出来，方便抄进笔记
+# 有通知服务就提示文件存哪了
 command -v notify-send >/dev/null 2>&1 && \
-  notify-send -t 2500 "截图已存为附件" "![[$name]]" 2>/dev/null
+  notify-send -t 2500 "截图已保存" "$dest" 2>/dev/null
 
-# 标准输出也打印一份，脚本调用方可以直接拿去用
-echo "![[$name]]"
+# 标准输出打印完整路径，脚本调用方可以直接拿去用
+echo "$dest"
 
 exit 0

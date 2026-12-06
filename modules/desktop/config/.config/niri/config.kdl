@@ -290,7 +290,9 @@ prefer-no-csd
 // You can change the path where screenshots are saved.
 // A ~ at the front will be expanded to the home directory.
 // The path is formatted with strftime(3) to give you the screenshot date and time.
-screenshot-path "~/Pictures/Screenshots/Screenshot from %Y-%m-%d %H-%M-%S.png"
+// 和 ~/.local/bin/actions/screenshot 用同一个目录、同一种时间戳命名，
+// 这样不管哪条路存下来，文件名风格都一样，不会出现两种命名混在一起。
+screenshot-path "~/Pictures/Screenshots/%Y%m%d-%H%M%S.png"
 
 // You can also set this to null to disable saving screenshots to disk.
 // screenshot-path null

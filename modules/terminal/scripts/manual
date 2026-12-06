@@ -3,7 +3,7 @@
 # 例：manual 蓝牙 / manual 内存 / manual
 set -u
 # 手册由 home-manager 装到 XDG 数据目录（脚本被复制进 /nix/store，不能再靠 ../docs 定位）
-FILE="${MANUAL_FILE:-${XDG_DATA_HOME:-$HOME/.local/share}/terminal/终端手册.md}"
+FILE="${MANUAL_FILE:-${XDG_DATA_HOME:-$HOME/.local/share}/terminal/manual.md}"
 topic="${1:-}"
 
 if [ -n "$topic" ]; then

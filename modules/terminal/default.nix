@@ -12,7 +12,8 @@ in
       "alacritty/alacritty.toml".source = ./config/.config/alacritty/alacritty.toml;
     };
     # 手册是数据，不是可执行文件：放 ~/.local/share/terminal/
-    xdg.dataFile."terminal/终端手册.md".source = ./docs/terminal-manual.md;
+    # 安装后的文件名也用英文（仓库里一律不许出现中文文件名/目录名）
+    xdg.dataFile."terminal/manual.md".source = ./docs/terminal-manual.md;
     home.file = hmFiles.binFrom ./scripts;
   };
 
