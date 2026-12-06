@@ -1,7 +1,11 @@
-# alacritty 配置（terminal 模块）—— Monokai 配色
+# alacritty 配置（terminal 模块）
+# 配色不在这里 —— 由 colors.toml 提供，那个文件从 shared/palette.nix 生成。
 # 透明度：opacity 0.85（越低越透；1.0 = 不透明）
+[general]
+import = ["colors.toml"]
+
 [window]
-opacity = 0.85
+opacity = 0.9
 padding = { x = 14, y = 12 }
 dynamic_padding = true
 
@@ -10,36 +14,3 @@ size = 11.5
 normal = { family = "JetBrainsMono Nerd Font", style = "Regular" }
 bold = { family = "JetBrainsMono Nerd Font", style = "Bold" }
 italic = { family = "JetBrainsMono Nerd Font", style = "Italic" }
-
-[colors]
-[colors.primary]
-background = "#272822"
-foreground = "#f8f8f2"
-
-[colors.normal]
-black = "#272822"
-red = "#f92672"
-green = "#a6e22e"
-yellow = "#f4bf75"
-blue = "#66d9ef"
-magenta = "#ae81ff"
-cyan = "#a1efe4"
-white = "#f8f8f2"
-
-[colors.bright]
-black = "#75715e"
-red = "#f92672"
-green = "#a6e22e"
-yellow = "#f4bf75"
-blue = "#66d9ef"
-magenta = "#ae81ff"
-cyan = "#a1efe4"
-white = "#f9f8f5"
-
-[colors.cursor]
-text = "#272822"
-cursor = "#f8f8f2"
-
-[colors.selection]
-text = "#f8f8f2"
-background = "#49483e"

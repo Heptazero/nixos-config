@@ -1,3 +1,10 @@
+/* 顶栏样式（desktop 模块）
+   颜色一律走 var(--x)，值来自 ~/.config/waybar/colors.css，
+   而 colors.css 由 shared/palette.nix 生成。
+   这里不许写 #xxxxxx —— 换配色只改 palette.nix。 */
+
+@import url("colors.css");
+
 * {
   font-family: "JetBrainsMono Nerd Font", "Sarasa Gothic SC", "Noto Sans CJK SC", monospace;
   font-size: 12px;
@@ -8,45 +15,49 @@
 }
 
 window#waybar {
-  background: rgba(18, 20, 26, 0.88);
-  color: #cdd3de;
+  background: var(--bar-bg);
+  color: var(--fg);
 }
 
 tooltip {
-  background: rgba(18, 20, 26, 0.96);
-  border: 1px solid #33384a;
+  background: var(--tooltip-bg);
+  border: 1px solid var(--border);
   border-radius: 8px;
-  color: #cdd3de;
+  color: var(--fg);
 }
 tooltip label {
-  color: #cdd3de;
+  color: var(--fg);
 }
 
 #workspaces button {
   padding: 0 6px;
   margin: 6px 2px;
   border-radius: 6px;
-  color: #6b7387;
+  color: var(--fg-dim);
   background: transparent;
+}
+#workspaces button:hover {
+  background: var(--bg-hover);
+  color: var(--fg-strong);
 }
 #workspaces button.active,
 #workspaces button.focused {
-  color: #0f1116;
-  background: #88c0d0;
+  color: var(--on-accent);
+  background: var(--accent);
 }
 #workspaces button.urgent {
-  color: #0f1116;
-  background: #bf616a;
+  color: var(--on-accent);
+  background: var(--urgent);
 }
 
 #window {
   padding: 0 10px;
-  color: #8b93a7;
+  color: var(--fg-dim);
 }
 
 #clock {
   padding: 0 14px;
-  color: #e5e9f0;
+  color: var(--fg-strong);
 }
 
 #cpu,
@@ -58,19 +69,19 @@ tooltip label {
   padding: 0 10px;
   margin: 6px 2px;
   border-radius: 6px;
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--chip-bg);
 }
 
-#cpu { color: #a3be8c; }
-#memory { color: #ebcb8b; }
-#network { color: #81a1c1; }
-#bluetooth { color: #81a1c1; }
-#bluetooth.connected { color: #a3be8c; }
-#bluetooth.disabled, #bluetooth.off { color: #4c566a; }
-#pulseaudio { color: #b48ead; }
-#battery { color: #a3be8c; }
-#battery.warning { color: #ebcb8b; }
-#battery.critical { color: #bf616a; }
+#cpu { color: var(--ok); }
+#memory { color: var(--warn); }
+#network { color: var(--accent-alt); }
+#bluetooth { color: var(--accent-alt); }
+#bluetooth.connected { color: var(--ok); }
+#bluetooth.disabled, #bluetooth.off { color: var(--fg-dim); }
+#pulseaudio { color: var(--accent); }
+#battery { color: var(--ok); }
+#battery.warning { color: var(--warn); }
+#battery.critical { color: var(--err); }
 
 #tray {
   padding: 0 8px;

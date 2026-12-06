@@ -1,28 +1,28 @@
-# fish_prompt：Nord 配色 + Nerd Font 箭头
+# fish_prompt：配色由 shared/palette.nix 生成（conf.d/colors.fish）
 function fish_prompt
     set -l code $status
     set -l cwd (prompt_pwd)
 
-    # 当前目录：Monokai 蓝加粗
-    set_color --bold 66d9ef
+    # 当前目录
+    set_color --bold $c_dir
     echo -n $cwd
 
     # git 分支（在仓库里时）
     set -l branch (git branch --show-current 2>/dev/null)
     if test -n "$branch"
-        set_color 75715e
+        set_color $c_git
         echo -n ' '
-        set_color f4bf75
+        set_color $c_branch
         echo -n " $branch"
     end
 
-    # 换行，提示符：成功绿 / 失败粉
+    # 换行，提示符：成功绿 / 失败红
     set_color normal
     echo
     if test $code -eq 0
-        set_color a6e22e
+        set_color $c_ok
     else
-        set_color f92672
+        set_color $c_err
     end
     echo -n '❯ '
     set_color normal
