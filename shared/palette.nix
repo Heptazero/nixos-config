@@ -1,50 +1,77 @@
 # shared/palette.nix —— 全系统唯一颜色来源
 #
-# 三层结构，别混：
-#   1. 主色 + 面 + 墨：你的两个偏好色（品红 #ff0080、青蓝 #1c758b），
-#      面沿用你 Obsidian 主题的白/灰，墨沿用它的蓝黑文字
-#   2. 深浅变体：只在需要对比度的地方用（白底小字、悬停底、终端槽位）
+# 三层，别混：
+#   1. 主色 + 面 + 墨：你挑的品红 / 水鸭蓝 / 克莱因蓝 / 霓虹青，面沿用你 Obsidian 主题
+#   2. 深浅变体：只为对比度存在（浅底小字、深底色相）
 #   3. 语义层：配置文件**只准**读这一段，仓库里不许再出现 #xxxxxx
 #
 # 换配色 = 只改第 1 段；第 2 段跟着调；第 3 段永远不动。
 #
-# 补充说明：
-#   - #ff0080 在 CSS 里叫 rose，标准值是 #ff007f，你选的跟它基本一样。
-#   - #1c758b 不是群青（群青是 #3f00ff 那种深蓝紫，hue 265°），
-#     它是青蓝/水鸭蓝，hue 192°。跟品红作对色，比真正的群青耐看。
-#   - 白底对比度（WCAG AA 要求正文 ≥ 4.5:1）：
-#       #ff0080 = 3.77  ← 撑不住小字，所以小字用 pink-deep
-#       #1c758b = 5.29  ← 够用
-#       pink-deep #b30059 = 6.86
+# 关于"有名字的颜色"：CSS 标准色名（Level 4，148 个）里，
+# 只有你的霓虹青有对应（cyan / aqua = #00ffff）。
+#   品红 #ff0080 没有标准名（CSS 的 rose 不存在，最近的是 mediumvioletred #c71585，偏暗）
+#   克莱因蓝 #002fa7 是国际克莱因蓝（IKB）的标准值，但 CSS 里没这个名字
+#   水鸭蓝 #1c758b 没有标准名（最近的是 cadetblue #5f9ea0，明显更浅更灰）
+# 所以这里坚持存 hex：颜色名既对不上，各程序支持也不统一
+# （alacritty 只认 hex，niri 认 CSS 名，fish 认名字但标准不一）。
+# 真正有用的"名字"是下面这层语义名——那才是接口。
+#
+# 对比度（WCAG AA 正文 ≥ 4.5:1）：
+#   浅底：#ff0080 3.77（只当面）· #b30059 6.86 · #1c758b 5.29 · #002fa7 10.69 · #134a84 8.97
+#   深底 #16181f 上的 16 色见 night-hue 段注释
 rec {
-  # ── 1. 主色：你选的那两个 ──
-  pink = "ff0080";  # 品红 / rose
-  teal = "1c758b";  # 青蓝 / 水鸭蓝
+  # ── 1. 你挑的四个色 ──
+  pink  = "ff0080";  # 品红 / 玫瑰（hue 330°）
+  teal  = "1c758b";  # 水鸭蓝 / 青蓝（hue 192°）
+  klein = "002fa7";  # 国际克莱因蓝 IKB（hue 223°，复古那味儿就在这）
+  neon  = "00ffff";  # 霓虹青（hue 180°，唯一有 CSS 标准名的：cyan/aqua）
 
-  # ── 1. 面（沿用你 Obsidian 主题，已经偏青，跟 teal 天生配套） ──
-  white = "ffffff";  # 卡片、顶栏
-  gray  = "f4f4f4";  # 大面积背景
-  mist  = "dae4e7";  # 边框、侧栏、非活动
-  azure = "edf3fe";  # 悬停底
+  # ── 1. 浅色面（界面：顶栏、通知、启动器） ──
+  white = "ffffff";
+  gray  = "f4f4f4";
+  mist  = "dae4e7";
+  azure = "edf3fe";
 
-  # ── 1. 墨（沿用你 Obsidian 主题的蓝黑文字） ──
-  navy = "0c0c72";  # 最深的标题/强调文字
-  blue = "134a84";  # 正文
-  dim  = "6b7f9e";  # 注释、次要文字
+  # ── 1. 墨（浅底文字） ──
+  navy = "0c0c72";
+  blue = "134a84";
+  dim  = "6b7f9e";
 
-  # ── 2. 深浅变体 ──
-  pink-deep = "b30059";  # 白底小字、悬停、严重态（6.86:1）
+  # ── 1. 深色面（终端、锁屏这类"看内容"的地方） ──
+  night      = "16181f";
+  night-alt  = "1f222c";
+  night-line = "2c3040";
+  night-fg   = "d8dbe6";
+  night-dim  = "7d869b";
+
+  # ── 2. 深底上的 8 个色相 ──
+  # 浅底那套直接搬到 #16181f 上会糊成一片（水鸭蓝只有 3.2:1），
+  # 所以每个色相在深底要单独一档。括号里是对 #16181f 的对比度。
+  night-hue = {
+    red     = "ff4d6d";  # 5.52
+    green   = "6fd68c";  # 9.85
+    yellow  = "ffd166";  # 12.29  复古琥珀
+    blue    = "4d7cff";  # 4.76   克莱因蓝提亮版
+    magenta = "ff0080";  # 4.70   就是你的品红，深底上反而更好用
+    cyan    = "00ffff";  # 14.14  你的霓虹青
+    bright-red     = "ff85a8";  # 7.74
+    bright-green   = "9be8b5";  # 12.33
+    bright-yellow  = "ffe39c";  # 14.11
+    bright-blue    = "5a6bff";  # 4.21
+    bright-magenta = "ff66b3";  # 6.59
+    bright-cyan    = "66ffff";  # 14.62
+  };
+
+  # ── 2. 浅底变体 ──
+  pink-deep = "b30059";  # 6.86：品红当小字用
   pink-soft = "ffd4e8";  # 选中底、悬停底
-  teal-deep = "14566a";  # 深一档的青（8.17:1）
-  cyan      = "2d8497";  # 亮一档的青（终端 cyan 槽位，3.93:1，只给装饰用）
-  green     = "1f7a52";  # teal 偏绿：终端必须有绿（diff 增行、可执行文件）
-  amber     = "9a6410";  # 唯一的外来色相：grep 高亮、diff 行号、git 分支需要暖黄
+  teal-deep = "14566a";  # 8.17
+  green     = "1f7a52";  # 5.30：teal 偏绿，终端/界面都要绿
+  amber     = "9a6410";  # 4.99：唯一的外来色相（grep 高亮、diff 行号）
+  red       = "be0020";  # 6.54
 
-  # ── 2. 状态色 ──
-  red = "be0020";  # 错误（跟品红同族但更深，靠明度区分）
-
-  # ── 3. 语义层（配置只读这里） ──
-  bg          = gray;       # 大面积背景：终端、通知
+  # ── 3. 语义层（配置只读这里；这一层是浅色界面的） ──
+  bg          = gray;       # 大面积背景
   bg-bright   = white;      # 顶栏、卡片
   bg-dim      = mist;       # 侧栏、行高亮
   bg-hover    = azure;      # 鼠标悬停底
@@ -55,13 +82,10 @@ rec {
   accent      = pink;       # 主强调：光标、焦点环、活动工作区
   accent-deep = pink-deep;  # 同一强调的小字版
   accent-alt  = teal;       # 次强调：链接、目录名、网络
-  accent-alt-deep = teal-deep;
+  accent-alt-deep = klein;  # 次强调的悬停/强调版：克莱因蓝
   ok          = green;
   warn        = amber;
   err         = red;
-  urgent      = red;        # 需要你注意的窗口
-  on-accent   = white;      # 压在 #ff0080 上的字（3.77:1，只用于 12px 粗体以上）
-  selection-bg = pink-soft;
-  selection-fg = pink-deep;
-  cursor       = pink;
+  urgent      = red;
+  on-accent   = white;      # 压在 #ff0080 上的字（3.77:1，只给 12px 粗体以上）
 }

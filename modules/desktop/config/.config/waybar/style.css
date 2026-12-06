@@ -57,7 +57,7 @@ tooltip label {
 
 #clock {
   padding: 0 14px;
-  color: var(--fg-strong);
+  color: var(--accent-alt-deep);
 }
 
 #cpu,

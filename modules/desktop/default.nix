@@ -27,6 +27,7 @@ let
       --fg-strong:    #${palette.fg-strong};
       --accent:       #${palette.accent};
       --accent-alt:   #${palette.accent-alt};
+      --accent-alt-deep: #${palette.accent-alt-deep};
       --ok:           #${palette.ok};
       --warn:         #${palette.warn};
       --err:          #${palette.err};

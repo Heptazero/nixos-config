@@ -4,29 +4,41 @@ let
   hmFiles = import ../../shared/hm-files.nix { inherit lib; };
   palette = import ../../shared/palette.nix;
 
-  # 终端 16 色（ANSI）。浅色主题下 bright 不能更亮（会看不见），
-  # 所以 bright 与 normal 同色，只把 black/white 两个灰阶槽位留给注释灰和底灰。
-  # 你的品红正好是 ANSI 的 magenta 槽，青蓝当 blue，cyan 用亮一档的青。
+  # 终端是深色区（夜间模式）：16 色一律从 palette.night* 取，
+  # 浅底那套（accent/ok/warn…）是给界面用的，搬到深底上会糊。
+  night = {
+    bg = palette.night;
+    line = palette.night-line;
+    fg = palette.night-fg;
+    dim = palette.night-dim;
+  };
+  hue = palette.night-hue;
   ansi = {
-    black = palette.fg-strong;
-    red = palette.err;
-    green = palette.ok;
-    yellow = palette.warn;
-    blue = palette.accent-alt;
-    magenta = palette.accent;
-    cyan = palette.cyan;
-    white = palette.fg-dim;
+    black = night.line;
+    red = hue.red;
+    green = hue.green;
+    yellow = hue.yellow;
+    blue = hue.blue;
+    magenta = hue.magenta;
+    cyan = hue.cyan;
+    white = night.fg;
   };
   ansiBright = ansi // {
-    black = palette.fg-dim;
-    white = palette.mist;
+    black = night.dim;
+    red = hue.bright-red;
+    green = hue.bright-green;
+    yellow = hue.bright-yellow;
+    blue = hue.bright-blue;
+    magenta = hue.bright-magenta;
+    cyan = hue.bright-cyan;
+    white = palette.white;
   };
 
   alacrittyColors = ''
     # 由 shared/palette.nix 生成，不要手改
     [colors.primary]
-    background = "#${palette.bg}"
-    foreground = "#${palette.fg}"
+    background = "#${night.bg}"
+    foreground = "#${night.fg}"
 
     [colors.normal]
     black = "#${ansi.black}"
@@ -49,22 +61,22 @@ let
     white = "#${ansiBright.white}"
 
     [colors.cursor]
-    text = "#${palette.bg}"
-    cursor = "#${palette.cursor}"
+    text = "#${night.bg}"
+    cursor = "#${palette.accent}"
 
     [colors.selection]
-    text = "#${palette.selection-fg}"
-    background = "#${palette.selection-bg}"
+    text = "#${night.fg}"
+    background = "#${night.line}"
   '';
 
   # fish 的 conf.d 会被自动 source，prompt 里就不用自己 source 了
   fishColors = ''
     # 由 shared/palette.nix 生成，不要手改
-    set -g c_dir ${palette.accent-alt}
-    set -g c_git ${palette.fg-dim}
-    set -g c_branch ${palette.warn}
-    set -g c_ok ${palette.ok}
-    set -g c_err ${palette.err}
+    set -g c_dir ${hue.blue}
+    set -g c_git ${night.dim}
+    set -g c_branch ${hue.yellow}
+    set -g c_ok ${hue.green}
+    set -g c_err ${hue.red}
   '';
 in
 {
