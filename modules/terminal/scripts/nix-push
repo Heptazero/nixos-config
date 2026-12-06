@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# nix-push [提交说明] —— 提交并推送配置仓库（add → commit → push 一次做完）
+#
+#   nix-push "改了什么"     提交并推送
+#   nix-push                没有说明时用 update
+#
+# 没有改动时不会造空提交，但仍然推送（本地可能领先远端）。
+set -u
+
+repo="${NIXOS_CONFIG:-$HOME/nixos-config}"
+msg="${*:-update}"
+
+[ -d "$repo/.git" ] || { echo "不是 git 仓库：$repo" >&2; exit 1; }
+cd "$repo" || exit 1
+
+if [ -z "$(git status --porcelain)" ]; then
+  echo "没有改动，跳过提交。"
+else
+  echo "改动："
+  git status --short | sed 's/^/  /'
+  echo
+  git add -A || exit 1
+  git commit -q -m "$msg" || { echo "提交失败" >&2; exit 1; }
+  echo "已提交：$msg"
+fi
+
+echo
+# push -u origin HEAD：顺带设好上游，分支是新建的也能推（否则会报 "no upstream branch"）
+git push -u origin HEAD || { echo "推送失败（检查网络或 ~/.ssh/id_ed25519 是否还在）" >&2; exit 1; }
