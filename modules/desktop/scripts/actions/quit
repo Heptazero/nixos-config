@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# 退出 niri 前先确认。
+#
+# 为什么不用 GTK/系统对话框：Linux 没有「系统级确认框」这种东西。polkit 那个
+# 密码框是给「权限」用的，不是给「确认操作」用的；GTK 对话框要现起一个 GTK 程序，
+# 慢而且多带一堆依赖。而 fuzzel 已经是你的启动器、常驻、毫秒级、纯键盘可选。
+#
+# 选「取消」、直接 Esc、或者点外面关掉，都等于什么都不做。
+set -u
+
+choice="$(printf '取消\n退出 niri' | fuzzel --dmenu --prompt '确认退出 niri？')" || exit 0
+
+case "$choice" in
+  '退出 niri') niri msg action quit ;;
+  *) exit 0 ;;
+esac

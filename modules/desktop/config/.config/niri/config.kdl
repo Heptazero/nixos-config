@@ -661,7 +661,9 @@ binds {
 
     // The quit action will show a confirmation dialog to avoid accidental exits.
     Mod+Shift+E { quit; }
-    Ctrl+Alt+Delete { quit; }
+    // 退出前确认：这个组合肌肉记忆太强，误触会直接杀掉整个会话，
+    // 未保存的窗口一起没。act quit 会先弹一个 fuzzel 让你选。
+    Ctrl+Alt+Delete { spawn-sh "act quit"; }
 
     // Powers off the monitors. To turn them back on, do any input like
     // moving the mouse or pressing any other key.
