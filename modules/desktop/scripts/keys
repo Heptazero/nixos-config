@@ -1,21 +1,24 @@
 #!/usr/bin/env bash
 # keys — 当前生效的快捷键总表
 #
-# niri 这一层是「实时解析 ~/.config/niri/config.kdl」，所以改了配置立刻反映，
-# 不用重新生成任何东西。这是唯一能做到自动更新的一层。
-# 动作名译成中文靠下面的 translate()；没收录的动作原样显示，不会出错。
+#   keys            终端里列出来（niri 实时解析，改配置即生效）
+#   keys --html     生成可点击的键盘热图到 ~/.cache/keys/index.html
 #
-# 应用内快捷键没有系统级登记处（每个程序自己记，存在各自配置里），
-# 只能手写，放 ~/.local/share/docs/shortcuts.md；有就附在最后。
+# 数据来源：
+#   niri   ~/.config/niri/config.kdl      （实时解析，含行号）
+#   编辑器 ~/.config/<名字>/User/keybindings.json（VS Code 系的自定义键位，有才读）
+#   mpv    ~/.config/mpv/input.conf       （有才读）
+# 应用内默认键位是编译进程序的，没有文件可读，这是行业现实，不是偷懒。
 set -u
 
 cfg="${XDG_CONFIG_HOME:-$HOME/.config}/niri/config.kdl"
 doc="${XDG_DATA_HOME:-$HOME/.local/share}/docs/shortcuts.md"
+out="${XDG_CACHE_HOME:-$HOME/.cache}/keys/index.html"
 rule="$(printf '─%.0s' {1..62})"
 
 section() { printf '\n%s\n%s\n' "$1" "$rule"; }
 
-# 把 niri 动作名译成人话。顺序重要：先匹配更具体的。
+# ── 动作名 → 人话。没收录的返回空，由调用方决定退路。 ──
 translate() {
   local a="$1"
   case "$a" in
@@ -93,59 +96,262 @@ translate() {
     show-hotkey-overlay)                     echo '这个快捷键浮层' ;;
     quit)                                    echo '退出 niri' ;;
     power-off-monitors)                      echo '关显示器' ;;
-    *)                                       echo "" ;;
+    *)                                       echo '' ;;
   esac
 }
 
-[ -r "$cfg" ] || { echo "读不到 niri 配置：$cfg" >&2; exit 1; }
-
-section "全局 · niri（从当前配置实时读取）"
-
-# 有 hotkey-overlay-title 的优先用它（那是配置里专门写的说明）
-awk '
-  /^[[:space:]]*\/\// { next }
-  /^[[:space:]]+(Mod|Super|Ctrl|Alt|Shift|XF86|Print)/ {
-    line = $0; sub(/^[[:space:]]+/, "", line)
-    key = line; sub(/[[:space:]].*/, "", key)
-
-    title = ""; action = ""
-    if (match(line, /hotkey-overlay-title="[^"]*"/))
-      title = substr(line, RSTART + 22, RLENGTH - 23)
-    if (match(line, /\{[^}]*\}/)) {
-      action = substr(line, RSTART + 1, RLENGTH - 2)
-      gsub(/^[[:space:]]+|[[:space:]]+$/, "", action)
-      sub(/;$/, "", action)
+# ── 收集器：统一输出  键位 \037 说明 \037 来源 \037 行号 ──
+collect_niri() {
+  [ -r "$cfg" ] || return 0
+  awk '
+    /^[[:space:]]*\/\// { next }
+    /^[[:space:]]+(Mod|Super|Ctrl|Alt|Shift|XF86|Print)/ {
+      line = $0; sub(/^[[:space:]]+/, "", line)
+      key = line; sub(/[[:space:]].*/, "", key)
+      title = ""; action = ""
+      if (match(line, /hotkey-overlay-title="[^"]*"/))
+        title = substr(line, RSTART + 22, RLENGTH - 23)
+      if (match(line, /\{[^}]*\}/)) {
+        action = substr(line, RSTART + 1, RLENGTH - 2)
+        gsub(/^[[:space:]]+|[[:space:]]+$/, "", action)
+        sub(/;$/, "", action)
+      }
+      printf "%s\037%s\037%s\037%d\n", key, title, action, NR
+      next
     }
-    printf "%s\037%s\037%s\n", key, title, action
-    next
+  ' "$cfg" | while IFS=$'\037' read -r key title action ln; do
+    desc="$(translate "$action")"
+    [ -n "$desc" ] || desc="$title"
+    [ -n "$desc" ] || desc="$action"
+    printf '%s\037%s\037%s\037%s\n' "$key" "$desc" "niri" "$ln"
+  done
+}
+
+# VS Code 系（Antigravity 也是）：只存「你改过的」键位，格式一行一条
+collect_vscode() {
+  local name=$1 f=$2 k c
+  [ -r "$f" ] || return 0
+  while IFS= read -r line; do
+    k="$(printf '%s' "$line" | sed -nE 's/.*"key"[[:space:]]*:[[:space:]]*"([^"]*)".*/\1/p')"
+    c="$(printf '%s' "$line" | sed -nE 's/.*"command"[[:space:]]*:[[:space:]]*"([^"]*)".*/\1/p')"
+    [ -n "$k" ] || continue
+    printf '%s\037%s\037%s\037%s\n' "$k" "${c:-（未命名命令）}" "$name" "$f"
+  done < "$f"
+}
+
+# mpv：input.conf 一行一条  键 命令
+collect_mpv() {
+  local f=$1
+  [ -r "$f" ] || return 0
+  awk -v F="$f" '!/^[[:space:]]*#/ && NF>=2 { printf "%s\037%s\037mpv\037%s\n", $1, substr($0, index($0,$2)), F }' "$f"
+}
+
+collect_all() {
+  collect_niri
+  collect_vscode Antigravity "${XDG_CONFIG_HOME:-$HOME/.config}/Antigravity/User/keybindings.json"
+  collect_vscode Code "${XDG_CONFIG_HOME:-$HOME/.config}/Code/User/keybindings.json"
+  collect_mpv "${XDG_CONFIG_HOME:-$HOME/.config}/mpv/input.conf"
+}
+
+# ── 文本模式 ──
+text_mode() {
+  section "全局 · niri（从当前配置实时读取）"
+  collect_all | awk -F'\037' '{ printf "  %-28s %s\n", $1, $2 }'
+  printf '\n  共 %s 条\n' "$(collect_all | wc -l)"
+
+  if command -v fish >/dev/null 2>&1; then
+    abbrs="$(fish -c 'abbr --show' 2>/dev/null)"
+    if [ -n "$abbrs" ]; then
+      section "终端 · fish 缩写"
+      printf '%s\n' "$abbrs" | sed 's/^/  /'
+    fi
+  fi
+
+  if [ -r "$doc" ]; then
+    section "应用内（手写）"
+    sed 's/^/  /' "$doc"
+  else
+    section "应用内"
+    printf '  还没有这份清单。想收进来就建这个文件：\n    %s\n' "$doc"
+  fi
+}
+
+# ── HTML 模式：可点击的键盘热图 ──
+html_mode() {
+  shift || true
+  [ -n "${1:-}" ] && out="$1"
+  mkdir -p "$(dirname "$out")" || exit 1
+
+  esc_js() { local s="$1"; s="${s//\\/\\\\}"; s="${s//\"/\\\"}"; printf '%s' "$s"; }
+
+  {
+    cat <<'HEAD'
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<title>快捷键 · 键盘视图</title>
+<style>
+  :root{
+    --bg:#16181f; --key:#1f222c; --line:#2c3040; --fg:#d8dbe6; --dim:#7d869b;
+    --hot:#ff0080; --cyan:#00ffff;
   }
-' "$cfg" | sort -u | while IFS=$'\037' read -r key title action; do
-  # 优先级：翻译 > 配置里写的标题 > 原始动作名。
-  # 这样有中文译名的永远是中文，没译名的才退回英文标题，最后才是动作名。
-  desc="$(translate "$action")"
-  if [ -z "$desc" ]; then
-    if [ -n "$title" ]; then desc="$title"; else desc="$action"; fi
-  fi
-  printf '  %-28s %s\n' "$key" "$desc"
-done
+  *{box-sizing:border-box}
+  body{margin:0 auto;padding:34px 40px 80px;background:var(--bg);color:var(--fg);
+       max-width:1240px;
+       font:14px/1.5 "JetBrainsMono Nerd Font",ui-monospace,monospace}
+  h1{font-size:18px;margin:0 0 6px;font-weight:600;letter-spacing:.08em}
+  #sum{color:var(--dim);margin:0 0 26px;font-size:12px}
+  .board{display:flex;flex-direction:column;gap:7px}
+  .row{display:flex;gap:7px}
+  .k{position:relative;flex:1 1 0;min-width:0;height:56px;background:var(--key);
+     border:1px solid var(--line);border-radius:7px;display:flex;flex-direction:column;
+     align-items:center;justify-content:center;cursor:pointer;user-select:none;
+     transition:border-color .12s,transform .06s}
+  .k:hover{border-color:var(--fg)}
+  .k:active{transform:translateY(1px)}
+  .k .lb{font-size:13px;letter-spacing:.02em}
+  .k .bd{font-size:10px;color:var(--dim);letter-spacing:.12em;margin-top:3px;min-height:12px}
+  .k.none{cursor:default;opacity:.45}
+  .k.none:hover{border-color:var(--line)}
+  .k.sel{border-color:var(--cyan);box-shadow:0 0 0 1px var(--cyan) inset}
+  #extra{display:flex;flex-wrap:wrap;gap:7px;margin:16px 0 0;justify-content:center}
+  #extra .k{flex:0 0 auto;min-width:110px;height:44px;padding:0 12px}
+  #detail{margin:28px 0 0;border-top:1px solid var(--line);padding-top:18px}
+  #detail h2{font-size:13px;margin:0 0 12px;color:var(--cyan);font-weight:600;letter-spacing:.06em}
+  .hint{color:var(--dim)}
+  .item{display:flex;gap:14px;padding:7px 0;border-bottom:1px solid rgba(44,48,64,.6);align-items:baseline}
+  .item .desc{flex:1}
+  .item .src{color:var(--dim);font-size:12px}
+  code{background:#12141a;border:1px solid var(--line);border-radius:4px;padding:2px 6px;
+       color:var(--cyan);font-size:12px;cursor:pointer}
+  code:hover{border-color:var(--cyan)}
+  .legend{display:flex;gap:14px;color:var(--dim);font-size:11px;margin-top:20px;align-items:center}
+  .sw{width:22px;height:11px;border-radius:2px;display:inline-block;vertical-align:middle}
+</style></head><body>
+<h1>快捷键 · 键盘视图</h1>
+<p id="sum"></p>
+<div class="board" id="kbd"></div>
+<div id="extra"></div>
+<div class="legend">
+  <span>颜色越深 = 这个键上的绑定越多</span>
+  <span><i class="sw" style="background:#1f222c;border:1px solid #2c3040"></i> 0</span>
+  <span><i class="sw" style="background:rgba(255,0,128,.30)"></i> 少</span>
+  <span><i class="sw" style="background:rgba(255,0,128,.70)"></i> 中</span>
+  <span><i class="sw" style="background:rgba(255,0,128,.95)"></i> 多</span>
+  <span>· S=Super/Mod  C=Ctrl  A=Alt  ⇧=Shift</span>
+</div>
+<section id="detail"><p class="hint">点任意键，看它上面挂了什么。</p></section>
+<script>
+const BINDS = [
+HEAD
+    collect_all | while IFS=$'\037' read -r k d s l; do
+      printf '  {k:"%s",d:"%s",s:"%s",l:"%s"},\n' \
+        "$(esc_js "$k")" "$(esc_js "$d")" "$(esc_js "$s")" "$(esc_js "$l")"
+    done
+    cat <<'TAIL'
+];
+const ROWS = [
+  [["Esc",1.4],["F1",1],["F2",1],["F3",1],["F4",1],["F5",1],["F6",1],["F7",1],["F8",1],["F9",1],["F10",1],["F11",1],["F12",1]],
+  [["`",1],["1",1],["2",1],["3",1],["4",1],["5",1],["6",1],["7",1],["8",1],["9",1],["0",1],["-",1],["=",1],["Backspace",2.2]],
+  [["Tab",1.6],["Q",1],["W",1],["E",1],["R",1],["T",1],["Y",1],["U",1],["I",1],["O",1],["P",1],["[",1],["]",1],["\\",1.4]],
+  [["Caps",1.9],["A",1],["S",1],["D",1],["F",1],["G",1],["H",1],["J",1],["K",1],["L",1],[";",1],["'",1],["Enter",2.2]],
+  [["Shift",2.6],["Z",1],["X",1],["C",1],["V",1],["B",1],["N",1],["M",1],[",",1],[".",1],["/",1],["Shift",2.6]],
+  [["Ctrl",1.4],["Super",1.4],["Alt",1.4],["Space",6.5],["Alt",1.4],["Super",1.4],["Ctrl",1.4]]
+];
+const ALIAS = {
+  BracketLeft:"[", BracketRight:"]", Comma:",", Period:".", Slash:"/",
+  Backslash:"\\", Minus:"-", Equal:"=", Semicolon:";", Quote:"'", Grave:"`",
+  Space:"Space", Page_Down:"PgDn", Page_Up:"PgUp", Delete:"Del",
+  Return:"Enter", Escape:"Esc",
+  WheelScrollUp:"滚轮↑", WheelScrollDown:"滚轮↓",
+  WheelScrollLeft:"滚轮←", WheelScrollRight:"滚轮→"
+};
+function parse(k){
+  const parts = k.split("+");
+  const raw = parts.pop();
+  const mods = parts.map(m => m === "Mod" ? "Super" : m);
+  return {id: ALIAS[raw] || raw, mods};
+}
+const stat = {};
+for (const b of BINDS){
+  const p = parse(b.k);
+  const s = stat[p.id] || (stat[p.id] = {n:0, mods:new Set(), items:[]});
+  s.n++; p.mods.forEach(m => s.mods.add(m)); s.items.push(b);
+}
+const MODLETTER = {Super:"S", Ctrl:"C", Alt:"A", Shift:"⇧"};
+// 分档而不是连续渐变：绑定数普遍很小（1~3 条），连续映射会让所有键糊成一片
+const LEVELS = [0, .13, .27, .45, .64, .82];
 
-printf '\n  共 %s 条\n' \
-  "$(grep -cE '^[[:space:]]+(Mod|Super|Ctrl|Alt|Shift|XF86|Print)' "$cfg")"
+function countText(s){ return s.n + " 条"; }
 
-# ── 终端缩写 ──
-if command -v fish >/dev/null 2>&1; then
-  abbrs="$(fish -c 'abbr --show' 2>/dev/null)"
-  if [ -n "$abbrs" ]; then
-    section "终端 · fish 缩写"
-    printf '%s\n' "$abbrs" | sed 's/^/  /'
-  fi
-fi
+function paint(el, id, compact){
+  const s = stat[id];
+  if (!s){ el.classList.add("none"); return; }
+  const a = LEVELS[Math.min(s.n, LEVELS.length - 1)];
+  el.style.background = "rgba(255,0,128," + a.toFixed(2) + ")";
+  el.style.borderColor = "rgba(255,0,128," + Math.min(1, a + .2).toFixed(2) + ")";
+  if (a > .5) el.style.color = "#fff";
+  const bd = el.querySelector(".bd");
+  if (compact) bd.textContent = s.n;
+  else bd.textContent = [...s.mods].sort().map(m => MODLETTER[m] || m[0]).join(" ");
+  el.title = countText(s);
+}
+const seen = new Set();
+const kbd = document.getElementById("kbd");
+for (const row of ROWS){
+  const r = document.createElement("div"); r.className = "row";
+  for (const [id, w] of row){
+    seen.add(id);
+    const el = document.createElement("div");
+    el.className = "k"; el.style.flexGrow = w;
+    el.innerHTML = '<span class="lb">' + id + '</span><span class="bd"></span>';
+    paint(el, id);
+    el.onclick = () => show(id, el);
+    r.appendChild(el);
+  }
+  kbd.appendChild(r);
+}
+const extra = document.getElementById("extra");
+for (const id of Object.keys(stat).sort()){
+  if (seen.has(id)) continue;
+  const el = document.createElement("div");
+  el.className = "k";
+  el.innerHTML = '<span class="lb">' + id + '</span><span class="bd"></span>';
+  paint(el, id, true);
+  el.onclick = () => show(id, el);
+  extra.appendChild(el);
+}
+function show(id, el){
+  document.querySelectorAll(".k.sel").forEach(k => k.classList.remove("sel"));
+  if (el) el.classList.add("sel");
+  const s = stat[id];
+  const d = document.getElementById("detail");
+  if (!s){ d.innerHTML = '<h2>' + id + '</h2><p class="hint">这个键没有绑定。</p>'; return; }
+  document.querySelectorAll("#detail .src").forEach(x=>x);
+  d.innerHTML = '<h2>' + id + ' · ' + s.n + ' 条</h2>' + s.items.map(b => {
+    const cmd = "edit " + b.s + " " + b.l;
+    return '<div class="item"><span class="desc">' + b.d + '</span>' +
+      '<code class="src">' + b.k + '</code>' +
+      '<code onclick="pick(this)">' + cmd + '</code></div>';
+  }).join("");
+  d.scrollIntoView({behavior:"smooth", block:"nearest"});
+}
+function pick(el){
+  const r = document.createRange(); r.selectNodeContents(el);
+  const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+}
+document.getElementById("sum").textContent =
+  BINDS.length + " 条绑定 · " + Object.keys(stat).length + " 个键 · 来源：" +
+  [...new Set(BINDS.map(b => b.s))].join(" / ");
+</script></body></html>
+TAIL
+  } > "$out"
 
-# ── 应用内（手写） ──
-if [ -r "$doc" ]; then
-  section "应用内（手写）"
-  sed 's/^/  /' "$doc"
-else
-  section "应用内"
-  printf '  还没有这份清单。想收进来就建这个文件：\n    %s\n' "$doc"
-fi
+  echo "已生成：$out"
+  echo "用浏览器打开它，点键看绑定；复制 edit 那行到终端就能跳到源文件对应行。"
+}
+
+case "${1:-}" in
+  --html) html_mode "$@" ;;
+  "")     text_mode ;;
+  *)      echo "用法：keys [--html [输出路径]]" >&2; exit 1 ;;
+esac
