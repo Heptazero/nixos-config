@@ -28,6 +28,7 @@ translate() {
     'spawn-sh "act screenshot screen"')      echo '截图 · 整屏' ;;
     'spawn-sh "act screenshot window"')      echo '截图 · 窗口' ;;
     'spawn-sh "cliphist list |'*)            echo '剪贴板历史' ;;
+    'spawn-sh "alacritty --class keys'*)     echo '全部快捷键（这张表）' ;;
     'spawn-sh "playerctl play-pause"')       echo '播放/暂停' ;;
     'spawn-sh "playerctl next"')             echo '下一首' ;;
     'spawn-sh "playerctl previous"')         echo '上一首' ;;
@@ -92,7 +93,7 @@ translate() {
     show-hotkey-overlay)                     echo '这个快捷键浮层' ;;
     quit)                                    echo '退出 niri' ;;
     power-off-monitors)                      echo '关显示器' ;;
-    *)                                       echo "$a" ;;
+    *)                                       echo "" ;;
   esac
 }
 
@@ -109,7 +110,7 @@ awk '
 
     title = ""; action = ""
     if (match(line, /hotkey-overlay-title="[^"]*"/))
-      title = substr(line, RSTART + 21, RLENGTH - 22)
+      title = substr(line, RSTART + 22, RLENGTH - 23)
     if (match(line, /\{[^}]*\}/)) {
       action = substr(line, RSTART + 1, RLENGTH - 2)
       gsub(/^[[:space:]]+|[[:space:]]+$/, "", action)
@@ -119,10 +120,11 @@ awk '
     next
   }
 ' "$cfg" | sort -u | while IFS=$'\037' read -r key title action; do
-  if [ -n "$title" ]; then
-    desc="$title"
-  else
-    desc="$(translate "$action")"
+  # 优先级：翻译 > 配置里写的标题 > 原始动作名。
+  # 这样有中文译名的永远是中文，没译名的才退回英文标题，最后才是动作名。
+  desc="$(translate "$action")"
+  if [ -z "$desc" ]; then
+    if [ -n "$title" ]; then desc="$title"; else desc="$action"; fi
   fi
   printf '  %-28s %s\n' "$key" "$desc"
 done
