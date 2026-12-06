@@ -1,0 +1,149 @@
+#!/usr/bin/env bash
+# keys — 当前生效的快捷键总表
+#
+# niri 这一层是「实时解析 ~/.config/niri/config.kdl」，所以改了配置立刻反映，
+# 不用重新生成任何东西。这是唯一能做到自动更新的一层。
+# 动作名译成中文靠下面的 translate()；没收录的动作原样显示，不会出错。
+#
+# 应用内快捷键没有系统级登记处（每个程序自己记，存在各自配置里），
+# 只能手写，放 ~/.local/share/docs/shortcuts.md；有就附在最后。
+set -u
+
+cfg="${XDG_CONFIG_HOME:-$HOME/.config}/niri/config.kdl"
+doc="${XDG_DATA_HOME:-$HOME/.local/share}/docs/shortcuts.md"
+rule="$(printf '─%.0s' {1..62})"
+
+section() { printf '\n%s\n%s\n' "$1" "$rule"; }
+
+# 把 niri 动作名译成人话。顺序重要：先匹配更具体的。
+translate() {
+  local a="$1"
+  case "$a" in
+    'spawn "alacritty"')                     echo '打开终端' ;;
+    'spawn "fuzzel"')                        echo '打开启动器' ;;
+    'spawn "swaylock"')                      echo '锁屏' ;;
+    'spawn-sh "manual"')                     echo '终端手册' ;;
+    'spawn-sh "where"')                      echo '跳到配置文件' ;;
+    'spawn-sh "act screenshot region"')      echo '截图 · 选区' ;;
+    'spawn-sh "act screenshot screen"')      echo '截图 · 整屏' ;;
+    'spawn-sh "act screenshot window"')      echo '截图 · 窗口' ;;
+    'spawn-sh "cliphist list |'*)            echo '剪贴板历史' ;;
+    'spawn-sh "playerctl play-pause"')       echo '播放/暂停' ;;
+    'spawn-sh "playerctl next"')             echo '下一首' ;;
+    'spawn-sh "playerctl previous"')         echo '上一首' ;;
+    'spawn-sh "playerctl stop"')             echo '停止播放' ;;
+    'spawn-sh "wpctl set-volume'*'0.1+'*)    echo '音量 +' ;;
+    'spawn-sh "wpctl set-volume'*'0.1-'*)    echo '音量 −' ;;
+    'spawn-sh "wpctl set-mute @DEFAULT_AUDIO_SINK@'*)   echo '静音切换' ;;
+    'spawn-sh "wpctl set-mute @DEFAULT_AUDIO_SOURCE@'*) echo '麦克风静音' ;;
+    'spawn "brightnessctl"'*'+10%'*)         echo '亮度 +' ;;
+    'spawn "brightnessctl"'*'10%-'*)         echo '亮度 −' ;;
+    'spawn-sh "pkill orca'*)                 echo '屏幕阅读器开关' ;;
+    focus-workspace\ *)                      echo "切到工作区 ${a##* }" ;;
+    move-column-to-workspace\ *)             echo "当前列送到工作区 ${a##* }" ;;
+    focus-workspace-down)                    echo '下一个工作区' ;;
+    focus-workspace-up)                      echo '上一个工作区' ;;
+    move-column-to-workspace-down)           echo '当前列送到下一个工作区' ;;
+    move-column-to-workspace-up)             echo '当前列送到上一个工作区' ;;
+    move-workspace-down)                     echo '整个工作区下移' ;;
+    move-workspace-up)                       echo '整个工作区上移' ;;
+    focus-column-left)                       echo '焦点 · 左一列' ;;
+    focus-column-right)                      echo '焦点 · 右一列' ;;
+    focus-column-first)                      echo '焦点 · 最左列' ;;
+    focus-column-last)                       echo '焦点 · 最右列' ;;
+    focus-window-up)                         echo '焦点 · 同列上一个窗口' ;;
+    focus-window-down)                       echo '焦点 · 同列下一个窗口' ;;
+    focus-monitor-left)                      echo '焦点 · 左边显示器' ;;
+    focus-monitor-right)                     echo '焦点 · 右边显示器' ;;
+    focus-monitor-up)                        echo '焦点 · 上边显示器' ;;
+    focus-monitor-down)                      echo '焦点 · 下边显示器' ;;
+    move-column-left)                        echo '当前列左移' ;;
+    move-column-right)                       echo '当前列右移' ;;
+    move-column-to-first)                    echo '当前列移到最左' ;;
+    move-column-to-last)                     echo '当前列移到最右' ;;
+    move-column-to-monitor-left)             echo '当前列送到左边显示器' ;;
+    move-column-to-monitor-right)            echo '当前列送到右边显示器' ;;
+    move-column-to-monitor-up)               echo '当前列送到上边显示器' ;;
+    move-column-to-monitor-down)             echo '当前列送到下边显示器' ;;
+    move-window-up)                          echo '窗口在列内上移' ;;
+    move-window-down)                        echo '窗口在列内下移' ;;
+    consume-window-into-column)              echo '把窗口并入左列' ;;
+    expel-window-from-column)                echo '把窗口移出列' ;;
+    consume-or-expel-window-left)            echo '并入/移出左侧列' ;;
+    consume-or-expel-window-right)           echo '并入/移出右侧列' ;;
+    center-column)                           echo '当前列居中' ;;
+    center-visible-columns)                  echo '可见列居中' ;;
+    maximize-column)                         echo '当前列最大化' ;;
+    expand-column-to-available-width)        echo '当前列撑满可用宽度' ;;
+    reset-window-height)                     echo '重置窗口高度' ;;
+    'set-column-width "+10%"')               echo '列宽 +10%' ;;
+    'set-column-width "-10%"')               echo '列宽 −10%' ;;
+    switch-preset-column-width)              echo '列宽循环预设' ;;
+    'set-window-height "+10%"')              echo '窗口高 +10%' ;;
+    'set-window-height "-10%"')              echo '窗口高 −10%' ;;
+    switch-preset-window-height)             echo '窗口高循环预设' ;;
+    close-window)                            echo '关闭窗口' ;;
+    fullscreen-window)                       echo '全屏' ;;
+    toggle-window-floating)                  echo '窗口 · 浮动/平铺' ;;
+    switch-focus-between-floating-and-tiling) echo '焦点 · 浮动↔平铺' ;;
+    toggle-column-tabbed-display)            echo '列内标签模式' ;;
+    toggle-overview)                         echo '概览' ;;
+    toggle-keyboard-shortcuts-inhibit)       echo '锁定快捷键（给虚拟机/游戏）' ;;
+    show-hotkey-overlay)                     echo '这个快捷键浮层' ;;
+    quit)                                    echo '退出 niri' ;;
+    power-off-monitors)                      echo '关显示器' ;;
+    *)                                       echo "$a" ;;
+  esac
+}
+
+[ -r "$cfg" ] || { echo "读不到 niri 配置：$cfg" >&2; exit 1; }
+
+section "全局 · niri（从当前配置实时读取）"
+
+# 有 hotkey-overlay-title 的优先用它（那是配置里专门写的说明）
+awk '
+  /^[[:space:]]*\/\// { next }
+  /^[[:space:]]+(Mod|Super|Ctrl|Alt|Shift|XF86|Print)/ {
+    line = $0; sub(/^[[:space:]]+/, "", line)
+    key = line; sub(/[[:space:]].*/, "", key)
+
+    title = ""; action = ""
+    if (match(line, /hotkey-overlay-title="[^"]*"/))
+      title = substr(line, RSTART + 21, RLENGTH - 22)
+    if (match(line, /\{[^}]*\}/)) {
+      action = substr(line, RSTART + 1, RLENGTH - 2)
+      gsub(/^[[:space:]]+|[[:space:]]+$/, "", action)
+      sub(/;$/, "", action)
+    }
+    printf "%s\037%s\037%s\n", key, title, action
+    next
+  }
+' "$cfg" | sort -u | while IFS=$'\037' read -r key title action; do
+  if [ -n "$title" ]; then
+    desc="$title"
+  else
+    desc="$(translate "$action")"
+  fi
+  printf '  %-28s %s\n' "$key" "$desc"
+done
+
+printf '\n  共 %s 条\n' \
+  "$(grep -cE '^[[:space:]]+(Mod|Super|Ctrl|Alt|Shift|XF86|Print)' "$cfg")"
+
+# ── 终端缩写 ──
+if command -v fish >/dev/null 2>&1; then
+  abbrs="$(fish -c 'abbr --show' 2>/dev/null)"
+  if [ -n "$abbrs" ]; then
+    section "终端 · fish 缩写"
+    printf '%s\n' "$abbrs" | sed 's/^/  /'
+  fi
+fi
+
+# ── 应用内（手写） ──
+if [ -r "$doc" ]; then
+  section "应用内（手写）"
+  sed 's/^/  /' "$doc"
+else
+  section "应用内"
+  printf '  还没有这份清单。想收进来就建这个文件：\n    %s\n' "$doc"
+fi
