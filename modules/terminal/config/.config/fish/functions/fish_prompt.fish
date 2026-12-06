@@ -16,11 +16,11 @@ function fish_prompt
         echo -n " $branch"
     end
 
-    # 换行，提示符：成功绿 / 失败红
+    # 换行，提示符：正常霓虹青 / 失败红
     set_color normal
     echo
     if test $code -eq 0
-        set_color $c_ok
+        set_color $c_prompt
     else
         set_color $c_err
     end

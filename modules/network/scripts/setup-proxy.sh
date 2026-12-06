@@ -15,7 +15,9 @@ echo ">> 1/5 备份旧配置"
 cp -a "$CFG" "$CFG.bak-$STAMP" && echo "    已备份到 $CFG.bak-$STAMP"
 
 echo ">> 2/5 安装新配置"
-install -m 644 "$SRC" "$CFG" || exit 1
+# 600：这份文件里有 vless uuid，等同密码。mihomo 是 DynamicUser + LoadCredential，
+# 由 systemd 以 root 读一次拷进 tmpfs，所以 600 不影响它启动。
+install -m 600 "$SRC" "$CFG" || exit 1
 
 echo ">> 3/5 安装 geo 数据（缺了会去 GitHub 下载，然后启动失败）"
 mkdir -p "$DATA"

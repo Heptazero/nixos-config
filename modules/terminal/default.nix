@@ -97,7 +97,7 @@ let
     set -g c_dir ${hue.blue}
     set -g c_git ${night.dim}
     set -g c_branch ${hue.yellow}
-    set -g c_ok ${hue.green}
+    set -g c_prompt ${hue.cyan}
     set -g c_err ${hue.red}
   '';
 in
