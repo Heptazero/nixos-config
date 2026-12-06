@@ -37,6 +37,27 @@ let
     [ "@accent@" "@fg-dim@" "@urgent@" "@shadow@" "@polkit-agent@" ]
     [ "#${palette.accent}" "#${palette.fg-dim}" "#${palette.urgent}" (rgba palette.fg-strong "0.35") "${pkgs.polkit_gnome}/libexec/polkit-gnome-authentication-agent-1" ]
     (builtins.readFile ./config/.config/niri/config.kdl);
+
+  # 快捷键热图的配色。热图是浅色页面（不用夜间模式），
+  # 所以取 palette 的浅色那套。颜色只在这里出现一次 —— keys 脚本本身不写 hex，
+  # 它把这份文件原样嵌进 HTML。
+  rgbOf = c: "${toString (hex2int (builtins.substring 0 2 c))},"
+          + "${toString (hex2int (builtins.substring 2 2 c))},"
+          + "${toString (hex2int (builtins.substring 4 2 c))}";
+  keysTheme = ''
+    /* 由 shared/palette.nix 生成，不要手改 */
+    :root{
+      --bg: #${palette.bg};
+      --card: #${palette.bg-bright};
+      --line: #${palette.border};
+      --fg: #${palette.fg};
+      --dim: #${palette.fg-dim};
+      --sel: #${palette.accent-alt-deep};
+      --on-hot: #${palette.on-accent};
+      --hot: ${rgbOf palette.accent};
+      --cool: ${rgbOf palette.accent-alt};
+    }
+  '';
 in
 {
   # 用户级文件：home-manager 声明，apply.sh 不再参与
@@ -47,6 +68,7 @@ in
       "waybar/style.css".source = ./config/.config/waybar/style.css;
       "waybar/colors.css".text = waybarColors;
     };
+    xdg.dataFile."keys/theme.css".text = keysTheme;
     home.file = hmFiles.binFrom ./scripts;
   };
 
