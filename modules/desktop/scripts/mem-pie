@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# mem-pie —— 内存占用扇形，给 waybar 的 custom/memory 用
+# mem-pie —— 内存占用：扇形 + 已用 GiB，给 waybar 的 custom/memory 用
 #
 # 输出一行 JSON（waybar custom 模块认这个格式）：
-#   {"text":"<饼图> 43%","class":"ok|warn|err","tooltip":"..."}
+#   {"text":"<饼图> 7.4G","class":"ok|warn|err","tooltip":"..."}
 #
 # 饼图用 Nerd Font 的 8 段圆形切片（U+F0A9E..U+F0AA5 = 1/8 .. 8/8），
 # 一个字符就是一张扇形图，不占宽度。
@@ -35,8 +35,9 @@ else
   cls=ok
 fi
 
-tip=$(awk -v u="$used" -v t="$total" 'BEGIN {
-  printf "已用 %.1f / %.0f GiB（剩 %.1f GiB）", u/1048576, t/1048576, (t-u)/1048576
+used_g=$(awk -v u="$used" 'BEGIN { printf "%.1f", u / 1048576 }')
+tip=$(awk -v u="$used" -v t="$total" -v p="$pct" 'BEGIN {
+  printf "已用 %.1f / %.0f GiB（剩 %.1f GiB · %d%%）", u/1048576, t/1048576, (t-u)/1048576, p
 }')
 
-printf '{"text":"%s %d%%","class":"%s","tooltip":"%s"}\n' "$glyph" "$pct" "$cls" "$tip"
+printf '{"text":"%s %sG","class":"%s","tooltip":"%s"}\n' "$glyph" "$used_g" "$cls" "$tip"

@@ -68,16 +68,16 @@ tooltip label {
   color: @fg;
 }
 
+/* 模块不再画灰底块：只有图标和数字，靠间距分开，去掉"叠在一起"的观感 */
 #cpu,
 #custom-memory,
+#backlight,
 #network,
 #bluetooth,
 #pulseaudio,
 #battery {
-  padding: 0 10px;
-  margin: 6px 2px;
-  border-radius: 6px;
-  background: @chip_bg;
+  padding: 0 8px;
+  background: transparent;
   color: @fg_dim;
 }
 

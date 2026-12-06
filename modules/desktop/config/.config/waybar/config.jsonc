@@ -15,6 +15,7 @@
   "modules-right": [
     "cpu",
     "custom/memory",
+    "backlight",
     "network",
     "bluetooth",
     "pulseaudio",
@@ -45,40 +46,59 @@
     "exec": "mem-pie",
     "return-type": "json",
     "interval": 5,
-    "format": "\uf538 {}",
+    "format": "{}",
     "tooltip": true,
     "on-click": "sh -c 'manual 内存与 CPU'"
   },
+  "backlight": {
+    "device": "intel_backlight",
+    "format": "\uf185 {percent}%",
+    "interval": 2,
+    "tooltip": false
+  },
   "network": {
-    "format-wifi": "\uf05a9 {essid}",
-    "format-ethernet": "\uf0200",
-    "format-disconnected": "\uf05aa off",
+    "format-wifi": "\uf1eb {essid}",
+    "format-ethernet": "\uf1e6",
+    "format-disconnected": "\uf1eb off",
     "tooltip-format": "{ifname} {ipaddr}",
     "on-click": "sh -c 'manual WiFi'"
   },
   "bluetooth": {
-    "format": "\uf00af",
-    "format-disabled": "\uf058f",
-    "format-connected": "\uf00af {device_alias}",
+    "format": "\uf293",
+    "format-disabled": "\uf00d",
+    "format-connected": "\uf294",
     "tooltip-format": "{controller_alias} · {controller_address}\n已连接 {num_connections} 个设备",
     "tooltip-format-connected": "{controller_alias}\n已连接 {num_connections} 个\n\n{device_enumerate}",
     "on-click": "sh -c 'manual 蓝牙'"
   },
   "pulseaudio": {
-    "format": "\uf057e {volume}%",
-    "format-muted": "\uf0581",
+    "format": "{icon} {volume}%",
+    "format-muted": "\uf026",
+    "format-icons": [
+      "\uf026",
+      "\uf027",
+      "\uf028"
+    ],
+    "tooltip-format": "{desc}",
     "on-click": "sh -c 'manual 音量'"
   },
   "battery": {
-    "format": "\uf0079 {capacity}%",
-    "format-charging": "\uf0585 {capacity}%",
+    "format": "{icon} {capacity}%",
+    "format-charging": "\uf0e7 {capacity}%",
+    "format-icons": [
+      "\uf244",
+      "\uf243",
+      "\uf242",
+      "\uf241",
+      "\uf240"
+    ],
     "states": {
       "warning": 30,
       "critical": 15
     }
   },
   "tray": {
-    "icon-size": 16,
-    "spacing": 8
+    "icon-size": 14,
+    "spacing": 6
   }
 }
