@@ -402,6 +402,11 @@ binds {
     // 打开终端手册（浮窗，再按一次关掉）
     Mod+Shift+M hotkey-overlay-title="Open the Terminal Cheatsheet" { spawn-sh "manual"; }
     Mod+Shift+G hotkey-overlay-title="Jump to the config file" { spawn-sh "where"; }
+    // 全部快捷键：keys 每次实时解析配置，所以这张表永远和当前键位一致。
+    // --hold 让窗口在 keys 打印完退出后仍然留着，看完按 Mod+Q 关。
+    // 键位用 F1 而不是 Mod+Shift+K：后者已被 niri 默认的「焦点移到上边显示器」占用，
+    // 重复键位会让整份配置加载失败（niri validate 会报 duplicate keybind）。
+    Mod+F1 hotkey-overlay-title="All Keybindings: keys" { spawn-sh "alacritty --class keys --hold -e keys"; }
     Super+Alt+L hotkey-overlay-title="Lock the Screen: swaylock" { spawn "swaylock"; }
 
     // Use spawn-sh to run a shell command. Do this if you need pipes, multiple commands, etc.

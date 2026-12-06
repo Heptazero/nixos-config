@@ -18,6 +18,7 @@
     ../../modules/desktop
     ../../modules/terminal
     ../../modules/browser
+    ../../modules/passwords
     ../../modules/translate
     ../../modules/screenshot
     ../../modules/transfer
