@@ -69,6 +69,13 @@ in
       "waybar/colors.css".text = waybarColors;
     };
     xdg.dataFile."keys/theme.css".text = keysTheme;
+
+    # 动作清单是「人写的声明」，不是软件生成的状态 —— 所以必须进仓库，
+    # 否则重装后 ~/.local/share 一清空，act --list 就什么都不认得了。
+    xdg.dataFile = {
+      "actions/registry.tsv".source = ./docs/actions-registry.tsv;
+      "actions/README.md".source = ./docs/actions-readme.md;
+    };
     home.file = hmFiles.binFrom ./scripts;
   };
 

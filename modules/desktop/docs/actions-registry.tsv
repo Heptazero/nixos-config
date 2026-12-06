@@ -1,0 +1,6 @@
+# 动作清单（tab 分隔）
+# 格式：动作名<TAB>归属会话<TAB>说明<TAB>默认键
+# 谁实现谁登记；快捷键会话只读这份清单来绑键和生成手册。
+screenshot	截图	截图：region 框选 / screen 整屏 / window	Print、Ctrl+Print、Alt+Print
+manual	工具	打开终端手册（浮窗）	Mod+Shift+M
+quit	系统	退出 niri（先弹窗确认）	Ctrl+Alt+Delete
