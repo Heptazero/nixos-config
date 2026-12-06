@@ -2,7 +2,14 @@
    颜色一律写 @名字，定义在 ~/.config/waybar/colors.css（GTK 的 @define-color），
    而 colors.css 由 shared/palette.nix 生成。
    这里不许写 #xxxxxx —— 换配色只改 palette.nix。
-   注意：waybar 是 GTK3，不支持 var()/--变量，只能 @define-color + @名字。 */
+
+   注意：waybar 是 GTK3，不支持 var()/--变量，只能 @define-color + @名字。
+
+   用色规则：整条栏只有 3 个颜色 ——
+     灰   常态（所有模块的默认色）
+     品红 活动（当前工作区）
+     红   异常（urgent / 电量告急 / 内存爆）
+   其余一律不染色。 */
 
 @import url("colors.css");
 
@@ -17,12 +24,12 @@
 
 window#waybar {
   background: @bar_bg;
-  color: @fg;
+  color: @fg_dim;
 }
 
 tooltip {
   background: @tooltip_bg;
-  border: 1px solid @border;
+  border: 1px solid @line;
   border-radius: 8px;
   color: @fg;
 }
@@ -38,8 +45,8 @@ tooltip label {
   background: transparent;
 }
 #workspaces button:hover {
-  background: @bg_hover;
-  color: @fg_strong;
+  background: @chip_bg;
+  color: @fg;
 }
 #workspaces button.active,
 #workspaces button.focused {
@@ -48,7 +55,7 @@ tooltip label {
 }
 #workspaces button.urgent {
   color: @on_accent;
-  background: @urgent;
+  background: @alert;
 }
 
 #window {
@@ -58,7 +65,7 @@ tooltip label {
 
 #clock {
   padding: 0 14px;
-  color: @accent_alt_deep;
+  color: @fg;
 }
 
 #cpu,
@@ -71,21 +78,13 @@ tooltip label {
   margin: 6px 2px;
   border-radius: 6px;
   background: @chip_bg;
+  color: @fg_dim;
 }
 
-#cpu { color: @ok; }
-#custom-memory { color: @warn; }
-#custom-memory.ok { color: @ok; }
-#custom-memory.warn { color: @warn; }
-#custom-memory.err { color: @err; }
-#network { color: @accent_alt; }
-#bluetooth { color: @accent_alt; }
-#bluetooth.connected { color: @ok; }
-#bluetooth.disabled, #bluetooth.off { color: @fg_dim; }
-#pulseaudio { color: @accent; }
-#battery { color: @ok; }
-#battery.warning { color: @warn; }
-#battery.critical { color: @err; }
+#battery.critical,
+#custom-memory.err {
+  color: @alert;
+}
 
 #tray {
   padding: 0 8px;

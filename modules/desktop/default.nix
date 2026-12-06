@@ -15,27 +15,19 @@ let
 
   # 顶栏配色。waybar 跑的是 GTK3 的 CSS，它**不支持** CSS 变量（var()/:root），
   # 只认 GTK 自己的 @define-color + @名字。这条 14:45 踩过：写 :root 会让 waybar 直接退出。
+  #
+  # 只有 3 个颜色：灰（常态）· 品红（活动）· 红（异常）。多一个都不给。
   waybarColors = ''
     /* 由 shared/palette.nix 生成，不要手改 */
-    @define-color bg #${palette.bg};
-    @define-color bg_bright #${palette.bg-bright};
-    @define-color bg_dim #${palette.bg-dim};
-    @define-color bg_hover #${palette.bg-hover};
-    @define-color border #${palette.border};
-    @define-color fg #${palette.fg};
-    @define-color fg_dim #${palette.fg-dim};
-    @define-color fg_strong #${palette.fg-strong};
+    @define-color bar_bg ${rgba palette.night "0.94"};
+    @define-color chip_bg ${rgba palette.night-fg "0.07"};
+    @define-color tooltip_bg ${rgba palette.night-alt "0.98"};
+    @define-color line ${rgba palette.night-fg "0.12"};
+    @define-color fg #${palette.night-fg};
+    @define-color fg_dim #${palette.night-dim};
     @define-color accent #${palette.accent};
-    @define-color accent_alt #${palette.accent-alt};
-    @define-color accent_alt_deep #${palette.accent-alt-deep};
-    @define-color ok #${palette.ok};
-    @define-color warn #${palette.warn};
-    @define-color err #${palette.err};
-    @define-color urgent #${palette.urgent};
-    @define-color on_accent #${palette.on-accent};
-    @define-color bar_bg ${rgba palette.bg-bright "0.93"};
-    @define-color tooltip_bg ${rgba palette.bg-bright "0.97"};
-    @define-color chip_bg ${rgba palette.fg-strong "0.06"};
+    @define-color on_accent #${palette.white};
+    @define-color alert #${palette.night-hue.red};
   '';
 
   # niri 的 KDL 没有 import，只能在求值期把 @占位符@ 换掉。

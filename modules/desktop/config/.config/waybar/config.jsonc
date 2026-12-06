@@ -36,7 +36,7 @@
     "on-click": "sh -c 'manual 最常用'"
   },
   "cpu": {
-    "format": "CPU {usage}%",
+    "format": "\uf2db {usage}%",
     "interval": 2,
     "tooltip": false,
     "on-click": "sh -c 'manual 内存与 CPU'"
@@ -45,37 +45,37 @@
     "exec": "mem-pie",
     "return-type": "json",
     "interval": 5,
-    "format": "{}",
+    "format": "\uf538 {}",
     "tooltip": true,
     "on-click": "sh -c 'manual 内存与 CPU'"
   },
   "network": {
-    "format-wifi": "WIFI {essid}",
-    "format-ethernet": "LAN",
-    "format-disconnected": "OFF",
+    "format-wifi": "\uf05a9 {essid}",
+    "format-ethernet": "\uf0200",
+    "format-disconnected": "\uf05aa off",
     "tooltip-format": "{ifname} {ipaddr}",
     "on-click": "sh -c 'manual WiFi'"
   },
   "bluetooth": {
-    "format": "BT",
-    "format-disabled": "BT off",
-    "format-connected": "BT {device_alias}",
+    "format": "\uf00af",
+    "format-disabled": "\uf058f",
+    "format-connected": "\uf00af {device_alias}",
     "tooltip-format": "{controller_alias} · {controller_address}\n已连接 {num_connections} 个设备",
     "tooltip-format-connected": "{controller_alias}\n已连接 {num_connections} 个\n\n{device_enumerate}",
     "on-click": "sh -c 'manual 蓝牙'"
   },
   "pulseaudio": {
-    "format": "VOL {volume}%",
-    "format-muted": "VOL mute",
+    "format": "\uf057e {volume}%",
+    "format-muted": "\uf0581",
     "on-click": "sh -c 'manual 音量'"
   },
   "battery": {
-    "format": "BAT {capacity}%",
+    "format": "\uf0079 {capacity}%",
+    "format-charging": "\uf0585 {capacity}%",
     "states": {
       "warning": 30,
       "critical": 15
-    },
-    "format-charging": "CHG {capacity}%"
+    }
   },
   "tray": {
     "icon-size": 16,
